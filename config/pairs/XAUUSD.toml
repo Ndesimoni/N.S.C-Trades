@@ -1,10 +1,14 @@
-# ── Gold, off the DAILY chart ─────────────────────────────────────────────────────────────
+# ── Gold ─────────────────────────────────────────────────────────────
 #
-# Read off his TradingView screenshots, 6 September 2026. The chart he drew
-# each one on is the timeframe below -- that is not cosmetic, because a band's
-# thickness is a share of THAT timeframe's normal candle.
+# Read off his TradingView screenshots, 6 September 2026.
 #
-# Replaced what was here. A level he no longer watches still fires cards.
+# THE COLOUR OF THE LINE IS THE TIMEFRAME, not the chart it was drawn on.
+# Black is weekly, blue is daily, yellow is 4-hour -- the same palette the
+# cards use, so the picture the bot sends matches the chart he drew on.
+#
+# It matters because A BAND'S THICKNESS IS A SHARE OF THAT TIMEFRAME'S NORMAL
+# CANDLE. The same price stored as weekly instead of daily is a much wider
+# zone, and "price is at the level" fires far earlier.
 # ───────────────────────────────────────────────────────────────────────────
 
 symbol = "XAU/USD"
@@ -12,7 +16,7 @@ digits = 2
 nightly_break_minutes = 60
 
 [[level]]
-timeframe = "daily"
+timeframe = "weekly"
 price = "4880"
 
 [[level]]
@@ -21,14 +25,14 @@ price = "4700"
 
 [[level]]
 timeframe = "daily"
-price = "4400"
+price = "4420.468"
 
 [[level]]
-timeframe = "daily"
+timeframe = "weekly"
 price = "4000"
 
 [[level]]
-timeframe = "daily"
+timeframe = "weekly"
 price = "3344"
 
 [[level]]
@@ -36,5 +40,5 @@ timeframe = "daily"
 price = "2984"
 
 [[level]]
-timeframe = "daily"
+timeframe = "weekly"
 price = "2660"

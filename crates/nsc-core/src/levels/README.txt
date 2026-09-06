@@ -227,3 +227,22 @@ WHAT IS NOT HERE YET
   A backtest. Nothing has measured whether any of this makes money, because
   nsc-backtest does not exist. `came_from` reading the candle rather than the
   ticker is what keeps that door open -- a backtest has no ticker.
+
+
+THE COLOUR OF A LINE IS ITS TIMEFRAME
+
+  On his TradingView charts:
+
+      black    weekly
+      blue     daily
+      yellow   4-hour
+
+  The same palette the cards use, so a picture the bot sends matches the
+  chart he drew on.
+
+  IT IS NOT THE CHART HE HAPPENED TO BE LOOKING AT. He draws weekly levels
+  while viewing a daily chart all the time. Reading the timeframe off the
+  chart instead of the line got three of his daily levels stored as weekly on
+  6 September 2026, and a level stored one timeframe too wide fires far
+  earlier than he meant -- a band is a share of THAT timeframe's normal
+  candle, and a weekly candle is five times a daily one.

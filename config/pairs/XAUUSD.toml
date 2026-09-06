@@ -24,8 +24,8 @@ timeframe = "daily"
 price = "4700"
 
 [[level]]
-timeframe = "daily"
-price = "4420.468"
+timeframe = "weekly"
+price = "4400"
 
 [[level]]
 timeframe = "weekly"

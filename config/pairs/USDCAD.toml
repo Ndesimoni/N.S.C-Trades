@@ -1,31 +1,36 @@
-# ── USD/CAD ─────────────────────────────────────────────────────
+# ── USD/CAD, off the WEEKLY chart ─────────────────────────────────────────────────────────────
 #
-# THIS FILE IS WHY THE PAIR IS WATCHED. Delete it and it stops.
+# Read off his TradingView screenshots, 6 September 2026. The chart he drew
+# each one on is the timeframe below -- that is not cosmetic, because a band's
+# thickness is a share of THAT timeframe's normal candle.
 #
-# Started by the bot when he first sent a level for it. The two
-# settings below were WORKED OUT FROM THE NAME, not checked — correct
-# them if the pair behaves differently.
-# ───────────────────────────────────────────────────────────────────
+# Replaced what was here. A level he no longer watches still fires cards.
+# ───────────────────────────────────────────────────────────────────────────
 
 symbol = "USD/CAD"
 digits = 5
 nightly_break_minutes = 0
 
-
-# ── The levels ──────────────────────────────────────────────────────
-#
-# ONE PRICE EACH. He draws a line; the band comes from the thicknesses
-# in config/levels.toml — 0.35 of a weekly candle, 0.46 of a daily.
-# ───────────────────────────────────────────────────────────────────
-
 [[level]]
-timeframe = "daily"
-price = "1.41700"
+timeframe = "weekly"
+price = "1.46000"
 
 [[level]]
 timeframe = "weekly"
-price = "1.35000"
+price = "1.42000"
 
 [[level]]
 timeframe = "weekly"
-price = "1.38500"
+price = "1.37600"
+
+[[level]]
+timeframe = "weekly"
+price = "1.35500"
+
+[[level]]
+timeframe = "weekly"
+price = "1.32000"
+
+[[level]]
+timeframe = "weekly"
+price = "1.24500"

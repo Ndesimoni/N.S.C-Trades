@@ -1,0 +1,28 @@
+# ── CAD/CHF, off the WEEKLY chart -- a NEW pair ─────────────────────────────────────────────────────────────
+#
+# Read off his TradingView screenshots, 6 September 2026. The chart he drew
+# each one on is the timeframe below -- that is not cosmetic, because a band's
+# thickness is a share of THAT timeframe's normal candle.
+#
+# Replaced what was here. A level he no longer watches still fires cards.
+# ───────────────────────────────────────────────────────────────────────────
+
+symbol = "CAD/CHF"
+digits = 5
+nightly_break_minutes = 0
+
+[[level]]
+timeframe = "weekly"
+price = "0.59900"
+
+[[level]]
+timeframe = "weekly"
+price = "0.58600"
+
+[[level]]
+timeframe = "weekly"
+price = "0.58120"
+
+[[level]]
+timeframe = "weekly"
+price = "0.56200"

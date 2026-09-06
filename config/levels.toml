@@ -148,3 +148,27 @@ only_breaks = true
 h1 = false
 h4 = true
 d1 = true
+
+
+# ── Which timeframes send a SETUP ───────────────────────────────────────────
+#
+# A setup is rung 3: a shape he trades, at a level he drew.
+#
+# HIS CALL, 5 SEPTEMBER 2026: "remove signals on the 1-hour. Only 4-hour and
+# daily send signals to us -- the 1-hour should not send any notification, no
+# matter what it is."
+#
+# The 1-hour was already silent about closes and spoke only when a shape
+# printed. Now it says nothing at all.
+#
+# IT IS STILL FETCHED, STILL JUDGED AND STILL RECORDED. Its candles go into
+# the record, its signals and refusals go into the record, and a backtest reads
+# all of it. This setting decides what reaches his phone -- not what the bot
+# looks at, and not what it writes down.
+#
+# Turn h1 back on and the 1-hour speaks again, with no other change.
+# ───────────────────────────────────────────────────────────────────────────
+[setups]
+h1 = false
+h4 = true
+d1 = true

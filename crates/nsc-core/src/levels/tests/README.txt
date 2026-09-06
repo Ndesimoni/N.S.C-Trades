@@ -15,6 +15,15 @@ THE FILES
   closing.rs   Where a finished candle ENDED at a zone — above, below,
                inside, or nowhere near.
 
+  reaching.rs  How FAR into a zone it reached, and whether it GAPPED in. A
+               candle that grazed the edge and one that crossed the whole
+               band both "closed inside", and only one is worth looking at.
+
+  speaking.rs  WHICH TIMEFRAMES SAY ANYTHING. The 1-hour says nothing at all
+               since 5 September 2026. These read the LIVE config rather than
+               a fixture -- a test that passes against settings nobody ships
+               is a test about nothing.
+
   acting.rs    What KIND of thing it did there — kissed it, pushed back, cut
                through. A wick that grazed the edge and a candle that drove a
                third of the way in both "closed above".

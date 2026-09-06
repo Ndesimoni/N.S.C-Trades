@@ -279,7 +279,20 @@ impl Closes {
                     // Copied out first — both are small `Copy` structs, and
                     // holding a borrow of `self` across a call that needs
                     // `&mut self` is what the borrow checker is for.
-                    if let Some((rules, patterns)) = self.rung_three {
+                    //
+                    // **And only on the timeframes he asked for.** The 1-hour
+                    // was already silent about closes and spoke only when a
+                    // shape printed; on 5 September 2026 it stopped speaking
+                    // at all — *"the 1-hour should not send any notification,
+                    // no matter what it is."*
+                    //
+                    // **It is still fetched, still judged and still recorded.**
+                    // The candles go into the record either way, and that
+                    // history is what a backtest reads. What the setting
+                    // decides is what reaches his phone.
+                    if let Some((rules, patterns)) = self.rung_three
+                        && thickness.says_setups_on(interval.stored())
+                    {
                         self.setup(
                             client, seen, &live, &bars, bar, interval, &patterns, &rules, pulse,
                         )

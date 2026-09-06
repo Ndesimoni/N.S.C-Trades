@@ -67,19 +67,41 @@ pub struct Thickness {
     /// sends on every watched timeframe, which is the whole reason the 1-hour
     /// is watched at all.
     #[serde(default)]
-    pub close_cards: ClosesOn,
+    pub close_cards: Speaks,
+
+    /// **Which timeframes send a SETUP.**
+    ///
+    /// His call, 5 September 2026: *"remove signals on the 1-hour — the
+    /// 1-hour should not send any notification, no matter what it is."*
+    ///
+    /// The 1-hour was already silent about closes and spoke only when a shape
+    /// printed. Now it says nothing at all.
+    ///
+    /// **It is still fetched and still recorded.** The candles go into the
+    /// record either way, and that history is what a backtest reads — the
+    /// setting decides what reaches his phone, not what the bot looks at.
+    #[serde(default)]
+    pub setups: Speaks,
 }
 
-/// Which timeframes are worth a close card.
+/// Which timeframes speak.
+///
+/// **One type, used twice** — once for close cards and once for setups. They
+/// were the same three fields written out twice, and two copies of a shape
+/// agree right up until one is changed.
 ///
 /// **A struct rather than a list**, because `Thickness` is `Copy` and gets
-/// passed by value everywhere. Two fields, because two timeframes are watched
+/// passed by value everywhere. Three fields, because three timeframes are
+/// watched
 /// — `closes/fetch.rs` says which, and a third here would be a setting for
 /// something that never happens.
 #[derive(Debug, Clone, Copy, Deserialize)]
-pub struct ClosesOn {
-    /// **Off, and that is his answer rather than a default nobody chose.** The
-    /// 1-hour sends setups and nothing else.
+pub struct Speaks {
+    /// **Off, and that is his answer rather than a default nobody chose.**
+    ///
+    /// It was off for close cards on 31 August, when the 1-hour still sent
+    /// setups. It went off for those too on 5 September: *"the 1-hour should
+    /// not send any notification, no matter what it is."*
     #[serde(default)]
     pub h1: bool,
 
@@ -92,9 +114,9 @@ pub struct ClosesOn {
     pub d1: bool,
 }
 
-impl Default for ClosesOn {
+impl Default for Speaks {
     fn default() -> Self {
-        ClosesOn {
+        Speaks {
             h1: false,
             h4: true,
             d1: true,
@@ -216,10 +238,28 @@ impl Thickness {
     ///
     /// Anything not watched for closes answers `false` rather than guessing.
     pub fn says_closes_on(&self, stored: &str) -> bool {
+        self.close_cards.says(stored)
+    }
+
+    /// **Is a setup worth sending on this timeframe?**
+    ///
+    /// The 1-hour is off — see [`Speaks::h1`]. It is still watched, still
+    /// judged and still recorded; it simply says nothing.
+    pub fn says_setups_on(&self, stored: &str) -> bool {
+        self.setups.says(stored)
+    }
+}
+
+impl Speaks {
+    /// Does this timeframe speak, by its stored spelling — `1h`, `4h`, `1d`?
+    ///
+    /// **Anything else is silence.** A timeframe this has not been taught
+    /// about must not start sending cards because a spelling changed.
+    pub fn says(&self, stored: &str) -> bool {
         match stored {
-            "1h" => self.close_cards.h1,
-            "4h" => self.close_cards.h4,
-            "1d" => self.close_cards.d1,
+            "1h" => self.h1,
+            "4h" => self.h4,
+            "1d" => self.d1,
             _ => false,
         }
     }

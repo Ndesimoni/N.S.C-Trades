@@ -62,3 +62,20 @@ pub(super) fn from_below() -> Option<Side> {
 pub(super) fn from_above() -> Option<Side> {
     Some(Side::Above)
 }
+
+/// The gold band he drew at 4094 — 4055.43 to 4132.57.
+///
+/// Shared, because the closing tests and the reaching tests both measure
+/// against it, and two copies of one band agree until one is edited.
+pub(super) fn gold_band() -> Band {
+    Band::around(Timeframe::Weekly, d("4094"), d("220.42"), d("0.35"))
+}
+
+/// A candle from four prices, with a stamp that does not matter.
+pub(super) fn candle(open: &str, high: &str, low: &str, close: &str) -> Bar {
+    serde_json::from_str(&format!(
+        r#"{{"datetime":"2026-08-19 13:00:00","open":"{open}","high":"{high}",
+            "low":"{low}","close":"{close}"}}"#
+    ))
+    .expect("a valid candle")
+}

@@ -1,24 +1,10 @@
 //! What a finished candle did at a zone.
 
-use rust_decimal::Decimal;
-
-use super::super::{AtZone, Band, Timeframe, gapped_in, how_deep, what_it_did};
-use super::support::d;
+use super::super::{AtZone, Band, Timeframe, what_it_did};
+use super::support::{candle, d, gold_band as gold};
 use crate::candle::Bar;
 
 /// The gold band he drew at 4094 — 4055.43 to 4132.57, about 77 thick.
-fn gold() -> Band {
-    Band::around(Timeframe::Weekly, d("4094"), d("220.42"), d("0.35"))
-}
-
-fn candle(open: &str, high: &str, low: &str, close: &str) -> Bar {
-    serde_json::from_str(&format!(
-        r#"{{"datetime":"2026-08-19 13:00:00","open":"{open}","high":"{high}",
-            "low":"{low}","close":"{close}"}}"#
-    ))
-    .expect("a valid candle")
-}
-
 // ── A wick counts ──
 
 // THE ONE THAT MATTERS. A candle that only wicked in and closed back out is
@@ -128,68 +114,6 @@ fn a_candle_that_cut_straight_through_still_reports() {
     assert_eq!(what_it_did(&gold(), &bar), AtZone::ClosedBelow);
 }
 
-// ── How deep it went ──
-
-#[test]
-fn a_candle_across_the_whole_band_is_all_of_it() {
-    assert_eq!(
-        how_deep(&gold(), &candle("4200", "4210", "4000", "4010")).round_dp(2),
-        d("1.00")
-    );
-}
-
-#[test]
-fn a_candle_that_grazed_the_edge_is_barely_any_of_it() {
-    // Dipped one point past the top of a band 77 thick.
-    let deep = how_deep(&gold(), &candle("4160", "4165", "4131.57", "4155"));
-
-    assert!(deep < d("0.02"), "barely in: {deep}");
-    assert!(deep > Decimal::ZERO, "but in");
-}
-
-#[test]
-fn a_candle_that_missed_went_no_depth_at_all() {
-    assert_eq!(
-        how_deep(&gold(), &candle("4200", "4220", "4150", "4210")),
-        Decimal::ZERO
-    );
-}
-
-// ── Gapping in ──
-
-// All week the open IS the last close, so this is false and there is no
-// "a candle opened in the zone" message. A gap is the only version that
-// carries anything he did not already have.
-#[test]
-fn walking_into_the_zone_is_not_a_gap() {
-    let band = gold();
-    let before = candle("4160", "4165", "4140", "4150");
-    let now = candle("4150", "4155", "4120", "4125");
-
-    assert_eq!(what_it_did(&band, &now), AtZone::ClosedInside);
-    assert!(!gapped_in(&band, &before, &now), "it walked in");
-}
-
-// Sunday's open, or gold's hour off. Price jumped into his level instead of
-// walking there, and that is worth knowing.
-#[test]
-fn jumping_into_the_zone_over_a_break_is_a_gap() {
-    let band = gold();
-    let before = candle("4160", "4170", "4150", "4165");
-    let now = candle("4120", "4130", "4110", "4118");
-
-    assert!(gapped_in(&band, &before, &now));
-}
-
-#[test]
-fn opening_outside_is_never_a_gap_in() {
-    let band = gold();
-    let before = candle("4110", "4130", "4100", "4120");
-    let now = candle("4200", "4210", "4190", "4205");
-
-    assert!(!gapped_in(&band, &before, &now));
-}
-
 // ── which closes earn a card ───────────────────────────────────────────────
 
 /// **Only a candle that finished outside the band.** His call, 26 August 2026.
@@ -267,108 +191,4 @@ fn a_candle_that_settled_in_the_zone_is_the_one_dropped() {
         "it still had something to do with the zone"
     );
     assert!(!did.left_the_band(), "but it is not a break, so no card");
-}
-
-// ── Which timeframes say anything about a close ───────────────────────────
-
-use super::super::{ClosesOn, Thickness};
-
-fn settings(close_cards: ClosesOn) -> Thickness {
-    Thickness {
-        weekly: d("0.35"),
-        daily: d("0.46"),
-        h4: d("0.55"),
-        approach_share: d("0.05"),
-        kiss_depth: d("0.25"),
-        only_breaks: true,
-        close_cards,
-    }
-}
-
-/// **The daily speaks, and it is the biggest close card the bot sends.**
-///
-/// Added 31 August 2026 at his word: a daily candle should give a setup, an
-/// approach and a close, just as the 4-hour does.
-#[test]
-fn the_daily_sends_close_cards() {
-    assert!(settings(ClosesOn::default()).says_closes_on("1d"));
-}
-
-/// **The 1-hour says nothing about a close, and that is his answer.**
-///
-/// 31 August 2026: *"we don't want those notifications from the one hour. The
-/// only notification we want from the one hour should be a setup."*
-///
-/// The 1-hour is still watched, still fetched and still judged — a candlestick
-/// pattern at a zone is the whole reason it is here. What stops is only the
-/// card narrating every candle that closed near a level.
-#[test]
-fn the_one_hour_does_not_send_close_cards() {
-    let settings = settings(ClosesOn::default());
-
-    assert!(!settings.says_closes_on("1h"), "his call, 31 August");
-    assert!(settings.says_closes_on("4h"), "the 4-hour is unchanged");
-}
-
-/// **A timeframe nothing watches answers no**, rather than guessing.
-///
-/// `closes/fetch.rs` says which are watched. A setting for one that is not
-/// would be a setting for something that never happens.
-#[test]
-fn a_timeframe_nothing_watches_says_no() {
-    let settings = settings(ClosesOn::default());
-
-    for never in ["1w", "5m", "15m", "nonsense", ""] {
-        assert!(!settings.says_closes_on(never), "{never} is not watched");
-    }
-}
-
-/// He can turn the 1-hour back on without touching code.
-#[test]
-fn he_can_have_the_one_hour_back_if_he_wants_it() {
-    let settings = settings(ClosesOn {
-        h1: true,
-        ..Default::default()
-    });
-
-    assert!(settings.says_closes_on("1h"));
-}
-
-/// **A settings file written before this existed gets his answer**, not the
-/// old behaviour — because the old behaviour is the thing he asked to stop.
-#[test]
-fn a_file_without_the_setting_still_silences_the_one_hour() {
-    let text = r#"
-weekly = 0.35
-daily = 0.46
-h4 = 0.55
-"#;
-
-    let settings: Thickness = toml::from_str(text).expect("a valid settings file");
-
-    assert!(!settings.says_closes_on("1h"));
-    assert!(settings.says_closes_on("4h"));
-    assert!(settings.says_closes_on("1d"));
-}
-
-/// And typing it in is the only way he will ever change it, so the trip
-/// through TOML is the part worth pinning.
-#[test]
-fn the_setting_can_be_typed_into_the_file() {
-    let text = r#"
-weekly = 0.35
-daily = 0.46
-h4 = 0.55
-
-[close_cards]
-h1 = true
-h4 = false
-d1 = false
-"#;
-
-    let settings: Thickness = toml::from_str(text).expect("a valid settings file");
-
-    assert!(settings.says_closes_on("1h"));
-    assert!(!settings.says_closes_on("4h"));
-    assert!(!settings.says_closes_on("1d"));
 }

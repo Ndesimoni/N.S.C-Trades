@@ -257,7 +257,7 @@ instead:
 | | When |
 |---|---|
 | 🕯 **broke** | a 4-hour or daily candle **breaks through** the level, the way price was travelling |
-| 🎯 **setup** | a shape you trade prints at one of your zones — 1-hour, 4-hour or daily |
+| 🎯 **setup** | a shape you trade prints at one of your zones — **4-hour or daily only** |
 | ✅❌ **did you take it?** | straight after a setup, two buttons: *took it* and *skipped it* |
 | 📅 **coming up** | 5 minutes before a high or medium impact release, and again 1 minute before |
 | 📐 **got it** | a level you just sent is now being watched |
@@ -291,6 +291,20 @@ ended below.
 **Each timeframe keeps its own story.** A 4-hour candle breaking your weekly
 level and a daily candle breaking it are two different pieces of news about one
 line, and the daily is the bigger one.
+
+**The 1-hour sends NOTHING.** Your call, 5 September 2026: *"the 1-hour should
+not send any notification, no matter what it is."* It was silent about closes
+from 31 August and still spoke when a shape printed; both are off now.
+
+**It is still fetched, still judged and still recorded.** Its candles go into
+the record, and so do its signals and refusals — a backtest reads all of it.
+The setting decides what reaches your phone, not what the bot looks at.
+
+Turn `[setups] h1` back on in `config/levels.toml` and it speaks again.
+
+---
+
+The older note, kept because it explains the shape of the settings:
 
 **The 1-hour sends setups and nothing else.** Your call, 31 August 2026. It is
 still watched, still fetched and still judged — a candlestick pattern at a zone

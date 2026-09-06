@@ -30,6 +30,7 @@ fn thickness(approach_share: &str) -> Thickness {
         kiss_depth: d("0.25"),
         only_breaks: true,
         close_cards: Default::default(),
+        setups: Default::default(),
     }
 }
 

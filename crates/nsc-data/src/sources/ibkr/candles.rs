@@ -18,6 +18,17 @@ use rust_decimal::Decimal;
 use crate::source::{Interval, MarketDataSource};
 
 use super::connect::IbkrConnection;
+
+/// **How long to wait for IBKR to answer one request.**
+///
+/// Thirty seconds, and it is generous on purpose. A three-year backfill of
+/// 4-hour candles is a real request that takes IBKR a while, and a timeout
+/// that turned a slow-but-working answer into a failure would be its own bug.
+///
+/// What it protects against is not slowness. It is SILENCE — a request that
+/// will never be answered, which before this waited forever and took the whole
+/// bot with it for three days.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(30);
 use super::contract;
 use super::error::IbkrError;
 
@@ -41,9 +52,21 @@ impl MarketDataSource for IbkrConnection {
     ) -> Result<Vec<Bar>, IbkrError> {
         let contract = contract::for_symbol(symbol)?;
 
-        let answer = self
-            .client
-            .historical_data(
+        // ── A REQUEST THAT IS NEVER ANSWERED MUST NOT WAIT FOREVER ──
+        //
+        // There was no timeout here until 7 September 2026, and it cost three
+        // days. The bot asked IBKR about a pair it had never been asked for,
+        // got nothing back, and stopped — process alive, socket ESTABLISHED,
+        // zero CPU, no candles, and the inbox never started because it is
+        // spawned after this runs.
+        //
+        // **The heartbeat could not report it**, because the heartbeat is sent
+        // by the same process. A hang silences the alarm along with the rest.
+        //
+        // See `PATIENCE` for why it is as long as it is.
+        let answer = tokio::time::timeout(
+            PATIENCE,
+            self.client.historical_data(
                 &contract,
                 // None means "up to now".
                 None,
@@ -57,12 +80,17 @@ impl MarketDataSource for IbkrConnection {
                 // down to an exchange session that spot forex does not have,
                 // and the candles would stop matching his chart.
                 TradingHours::Extended,
-            )
-            .await
-            .map_err(|e| IbkrError::Refused {
-                symbol: symbol.to_string(),
-                why: e.to_string(),
-            })?;
+            ),
+        )
+        .await
+        .map_err(|_| IbkrError::Silence {
+            symbol: symbol.to_string(),
+            seconds: PATIENCE.as_secs(),
+        })?
+        .map_err(|e| IbkrError::Refused {
+            symbol: symbol.to_string(),
+            why: e.to_string(),
+        })?;
 
         // **IBKR sends oldest first. Everything here expects newest first.**
         // Getting this backwards does not error — it sizes bands off the

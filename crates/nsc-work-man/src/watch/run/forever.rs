@@ -45,90 +45,21 @@ pub async fn run() -> Result<()> {
     let thickness = load_thickness(Path::new(THICKNESS))?;
     let calendar = when::load(Path::new(CALENDAR))?;
 
-    // **The line to TWS, opened once.** Every candle and every price comes
-    // through it. Failing here is fatal on purpose — unlike a web API this
-    // feed needs a program logged in, and a bot that starts up watching
-    // nothing is worse than one that says why it did not start.
-    let mut ibkr = IbkrConnection::connect().await?;
-
-    // **Before anything is sized: take out the pairs IBKR cannot serve.**
+    // ── EVERYTHING THAT DOES NOT NEED THE FEED STARTS FIRST ──
     //
-    // A pair it has never heard of is not a pair that is quiet — it is one
-    // that can never report anything. Left in place it costs a refused
-    // request on every reload and shows up on /pairs and the heartbeat as
-    // though it were being watched.
-    retiring::the_unservable(&client, &ibkr).await;
-
-    // The same reading used when he sends a level mid-run. One way of turning
-    // the files into bands, so the two cannot drift.
-    let first = reload::again(&ibkr, thickness, HashMap::new()).await?;
-    let mut watching = first.watching;
-
-    // **Two different nothings, and they need different words.** No levels is
-    // something he fixes from his phone in a minute. A feed that will not
-    // answer is nothing to do with him, and saying "no pairs have levels"
-    // would send him looking in the wrong place.
-    if watching.is_empty() {
-        if first.not_sized.is_empty() {
-            anyhow::bail!("no pairs have levels — send the bot /level to add some");
-        }
-
-        anyhow::bail!(
-            "could not reach the feed to size any bands ({})",
-            first.not_sized.join(", ")
-        );
-    }
-
-    // **The economic calendar runs beside the watcher too**, and on its own
-    // clock. It needs no prices, no bands and no IBKR — only the time and the
-    // internet — so it does not belong inside the price loop, which blocks for
-    // hours at a stretch waiting on the socket.
+    // The record, the calendar and THE INBOX. None of them needs IBKR, and
+    // until 7 September 2026 all three waited for it anyway.
     //
-    // **A missing or broken config/news.toml does NOT stop the bot.** Saying
-    // what price is doing at his levels is the job; knowing what is on the
-    // calendar is an addition to it. Refusing to start over the addition would
-    // trade the whole thing for a part of it.
+    // **That is how a hung feed took Telegram down with it.** The bot asked
+    // IBKR about a pair it had never been asked for, got no answer, and
+    // stopped — before the inbox had started. So he could not ask the bot
+    // what was wrong, and the one thing that would have told him is the
+    // thing that had stopped.
     //
-    // It is said out loud rather than swallowed, because news that quietly
-    // never arrives looks exactly like a quiet week.
-    // **The news watcher is started further down**, once the record is open,
-    // because it keeps the week in there rather than only in memory.
-
-    // **The inbox runs beside the watcher**, so one command is the whole bot.
-    // It was a second program, which meant two terminals and remembering both
-    // — and if it was not up, a level he sent went nowhere and nothing said so.
-    //
-    // They do not talk to each other about levels: the inbox writes a file and
-    // the watcher notices it changed. But `/status` has to answer from the
-    // LIVE picture — which bands are sized, where price was last — so the
-    // watcher publishes a copy of that and the inbox reads the latest.
-    let (tell, standing) = standing::channel(snapshot(&watching, &calendar));
-
-    // This outlives the socket. Rebuilt on every reconnect, a dropped line
-    // would re-announce every zone price is already at and forget which
-    // candles it had already reported.
-    // **Rung 3's settings, read once.** A shape he trades, at a level he drew.
-    //
-    // **Unreadable settings turn rung 3 off and leave everything else
-    // running.** The alerts and the closes are the job; the shape at the level
-    // was added on top of them, and refusing to start over the addition would
-    // trade the whole thing for a part of it.
-    //
-    // Said out loud rather than swallowed, because rules that quietly never
-    // fire look exactly like a quiet week.
-    let rung_three = match crate::watch::rung_three(STRATEGY, PATTERNS) {
-        Ok(both) => {
-            println!("Rung 3 is on — a shape you trade, at a level you drew.");
-            Some(both)
-        }
-        Err(trouble) => {
-            eprintln!(
-                "Rung 3 is OFF: {trouble:#}\n\
-                 Alerts and closes still run. Fix {STRATEGY} and restart."
-            );
-            None
-        }
-    };
+    // The picture `/status` reads starts EMPTY and is filled in once the
+    // bands are sized. An empty answer to "what are you watching" is worth
+    // far more than no answer at all.
+    let (tell, standing) = standing::channel(snapshot(&HashMap::new(), &calendar));
 
     // ── The record, if there is one to reach ──
     //
@@ -203,6 +134,92 @@ pub async fn run() -> Result<()> {
     // it" under a setup puts a row in `signal_labels`, so the inbox needs the
     // record open before it starts listening.
     tokio::spawn(crate::inbox::run(client.clone(), standing, record.clone()));
+
+    // **The line to TWS, opened once.** Every candle and every price comes
+    // through it. Failing here is fatal on purpose — unlike a web API this
+    // feed needs a program logged in, and a bot that starts up watching
+    // nothing is worse than one that says why it did not start.
+    let mut ibkr = IbkrConnection::connect().await?;
+
+    // **Before anything is sized: take out the pairs IBKR cannot serve.**
+    //
+    // A pair it has never heard of is not a pair that is quiet — it is one
+    // that can never report anything. Left in place it costs a refused
+    // request on every reload and shows up on /pairs and the heartbeat as
+    // though it were being watched.
+    retiring::the_unservable(&client, &ibkr).await;
+
+    // The same reading used when he sends a level mid-run. One way of turning
+    // the files into bands, so the two cannot drift.
+    let first = reload::again(&ibkr, thickness, HashMap::new()).await?;
+    let mut watching = first.watching;
+
+    // **Two different nothings, and they need different words.** No levels is
+    // something he fixes from his phone in a minute. A feed that will not
+    // answer is nothing to do with him, and saying "no pairs have levels"
+    // would send him looking in the wrong place.
+    if watching.is_empty() {
+        if first.not_sized.is_empty() {
+            anyhow::bail!("no pairs have levels — send the bot /level to add some");
+        }
+
+        anyhow::bail!(
+            "could not reach the feed to size any bands ({})",
+            first.not_sized.join(", ")
+        );
+    }
+
+    // **The economic calendar runs beside the watcher too**, and on its own
+    // clock. It needs no prices, no bands and no IBKR — only the time and the
+    // internet — so it does not belong inside the price loop, which blocks for
+    // hours at a stretch waiting on the socket.
+    //
+    // **A missing or broken config/news.toml does NOT stop the bot.** Saying
+    // what price is doing at his levels is the job; knowing what is on the
+    // calendar is an addition to it. Refusing to start over the addition would
+    // trade the whole thing for a part of it.
+    //
+    // It is said out loud rather than swallowed, because news that quietly
+    // never arrives looks exactly like a quiet week.
+    // **The news watcher is started further down**, once the record is open,
+    // because it keeps the week in there rather than only in memory.
+
+    // **The inbox runs beside the watcher**, so one command is the whole bot.
+    // It was a second program, which meant two terminals and remembering both
+    // — and if it was not up, a level he sent went nowhere and nothing said so.
+    //
+    // They do not talk to each other about levels: the inbox writes a file and
+    // the watcher notices it changed. But `/status` has to answer from the
+    // LIVE picture — which bands are sized, where price was last — so the
+    // watcher publishes a copy of that and the inbox reads the latest.
+    // **Now the real picture.** `/status` answered "nothing yet" until this.
+    let _ = tell.send(snapshot(&watching, &calendar));
+
+    // This outlives the socket. Rebuilt on every reconnect, a dropped line
+    // would re-announce every zone price is already at and forget which
+    // candles it had already reported.
+    // **Rung 3's settings, read once.** A shape he trades, at a level he drew.
+    //
+    // **Unreadable settings turn rung 3 off and leave everything else
+    // running.** The alerts and the closes are the job; the shape at the level
+    // was added on top of them, and refusing to start over the addition would
+    // trade the whole thing for a part of it.
+    //
+    // Said out loud rather than swallowed, because rules that quietly never
+    // fire look exactly like a quiet week.
+    let rung_three = match crate::watch::rung_three(STRATEGY, PATTERNS) {
+        Ok(both) => {
+            println!("Rung 3 is on — a shape you trade, at a level you drew.");
+            Some(both)
+        }
+        Err(trouble) => {
+            eprintln!(
+                "Rung 3 is OFF: {trouble:#}\n\
+                 Alerts and closes still run. Fix {STRATEGY} and restart."
+            );
+            None
+        }
+    };
 
     let mut kit = Kit::new(rung_three, record);
     let mut trouble = trouble::Trouble::new();

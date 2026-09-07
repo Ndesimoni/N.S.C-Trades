@@ -62,3 +62,22 @@ ASKING FOR THE RIGHT THING
   Extended, not Regular. Regular hours would cut the day down to an exchange
   session that spot forex does not have, and the candles would stop matching
   his chart.
+
+
+A REQUEST THAT IS NEVER ANSWERED MUST NOT WAIT FOREVER
+
+  Every historical request has a 30-second timeout. There was none until
+  7 September 2026, and it cost three days.
+
+  The bot asked IBKR about a pair, got nothing back, and stopped. Process
+  alive, socket ESTABLISHED, zero CPU, no candles written for three days --
+  and from outside it looked perfectly healthy.
+
+  THE HEARTBEAT COULD NOT REPORT IT, because the heartbeat is sent by the same
+  process. A hang silences the alarm along with everything else. So does the
+  inbox: he could not ask the bot what was wrong either.
+
+  SILENCE IS NOT A REFUSAL, and they are separate errors on purpose. A refusal
+  is an answer -- the account has no subscription for that pair, and asking
+  again will not buy one, so GIVE UP. Silence may be a busy gateway or a
+  pacing limit, so RETRY.

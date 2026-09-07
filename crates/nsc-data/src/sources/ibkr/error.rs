@@ -7,6 +7,7 @@
 //!     Connection cannot reach the gateway     RETRY  — it may come back
 //!     Stream     the price line died          RETRY  — subscribe again
 //!     Refused    IBKR will not serve the pair GIVE UP — a subscription is missing
+//!     Silence    it never answered at all     RETRY  — it may answer next time
 //! ```
 //!
 //! Lumping these into one is the mistake this file exists to prevent. A
@@ -55,6 +56,25 @@ pub enum IbkrError {
     #[error("IBKR will not serve {symbol}: {why}")]
     Refused { symbol: String, why: String },
 
+    /// **It never answered.** Not a refusal — a refusal comes back. This is
+    /// the request that simply sits there.
+    ///
+    /// ## Why this exists
+    ///
+    /// There was no timeout on any IBKR call until 7 September 2026, so a
+    /// request that went unanswered waited FOREVER. The socket stays
+    /// `ESTABLISHED` throughout, so from outside the bot looks perfectly
+    /// healthy while doing nothing at all.
+    ///
+    /// It took the bot down for three days, and it was invisible: the
+    /// heartbeat that exists to catch a dead bot is sent by the same process,
+    /// so a hang silences the alarm along with everything else.
+    ///
+    /// **RETRY.** A feed that did not answer this minute may answer the next,
+    /// and the alternative — waiting — is the thing that broke.
+    #[error("IBKR did not answer about {symbol} within {seconds}s")]
+    Silence { symbol: String, seconds: u64 },
+
     /// A candle came back that could not be turned into one of ours.
     ///
     /// **Give up and shout.** Guessing at a candle corrupts history, and bad
@@ -79,6 +99,11 @@ impl Knows for IbkrError {
             // A missing subscription is missing until somebody buys it.
             // Retrying looks exactly like a dead feed and wastes an evening.
             IbkrError::Refused { .. } => Answer::GiveUp,
+
+            // **Silence is worth another go where a refusal is not.** A
+            // refusal is an answer -- the account has no subscription, and
+            // asking again will not buy one. Silence may be a busy gateway.
+            IbkrError::Silence { .. } => Answer::soon(),
 
             // Their shape changed, or ours is wrong. Either way, asking again
             // gets the same unreadable answer.

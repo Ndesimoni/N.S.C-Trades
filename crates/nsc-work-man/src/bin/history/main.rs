@@ -28,24 +28,67 @@ use nsc_work_man::retry::keep_trying;
 /// Where the files go.
 pub const HISTORY: &str = "data/history";
 
-/// The two he executes on, and the two the chart patterns are hunted on.
-const PULL: [Interval; 2] = [Interval::H1, Interval::H4];
-
-/// How many to ask for.
+/// **Every timeframe he draws on.**
 ///
-/// **More than three years, deliberately.** IBKR serves what it has and stops,
-/// so asking for too many costs nothing and asking for too few silently gives
-/// a shorter history than the one you thought you had. Measured on 27 August:
+/// It was the 1-hour and the 4-hour only, which was right while the record
+/// existed to work on detectors. It is not enough for a TRENDLINE: he anchors
+/// one to a candle's high or low on the chart he drew it on, and the bot has
+/// to look that candle up. No weekly candles means no weekly trendline can
+/// snap to anything.
+const PULL: [Interval; 4] = [Interval::H1, Interval::H4, Interval::Day, Interval::Week];
+
+/// **How long to wait between requests.**
+///
+/// IBKR paces at sixty requests in ten minutes — one every ten seconds — and
+/// **it paces by NOT ANSWERING**, not by refusing. There is no error to read;
+/// the request simply sits there until the timeout gives up on it.
+///
+/// This binary's own module doc has said so since it was written, and the code
+/// asked as fast as it could anyway. On 7 September 2026 that meant most pairs
+/// timing out while a couple got through, differently on every run — which
+/// reads exactly like a flaky connection and is nothing of the kind.
+///
+/// Twelve seconds, a little over the limit, because the cost of being slightly
+/// too polite is a download that takes three minutes instead of two.
+const BETWEEN: std::time::Duration = std::time::Duration::from_secs(12);
+
+/// How many to ask for, **by timeframe**.
+///
+/// **More than needed, deliberately.** IBKR serves what it has and stops, so
+/// asking for too many costs nothing and asking for too few silently gives a
+/// shorter history than the one you thought you had. Measured on 27 August:
 /// 20,000 asked on the 1-hour returned 28,865 going back to April 2023.
-const ASK_FOR: usize = 30_000;
+///
+/// **But not the same number for every timeframe**, and that is the point of
+/// the match. `span` turns a COUNT into a stretch of time, so 30,000 weekly
+/// candles asks IBKR for five hundred and seventy-six years — and it answers
+/// *"durations longer than 52 weeks must be made in years"* or simply refuses.
+/// The counts below are each about twenty years of that timeframe.
+fn ask_for(interval: Interval) -> usize {
+    match interval {
+        Interval::Week => 1_000,
+        Interval::Day => 5_000,
+        _ => 30_000,
+    }
+}
 
 #[tokio::main]
 async fn main() -> Result<()> {
     nsc_work_man::secrets::load();
 
-    let mut args = std::env::args().skip(1);
-    let only = args.next();
-    let only_interval = args.next();
+    // **Either argument on its own, in either order.** A pair name and a
+    // timeframe cannot be confused for each other, so there is no reason to
+    // make him type an empty string to skip one — which silently matched no
+    // pair at all and downloaded nothing, on 7 September 2026.
+    let (mut only, mut only_interval) = (None, None);
+
+    for arg in std::env::args().skip(1) {
+        if PULL.iter().any(|i| i.spoken().eq_ignore_ascii_case(&arg)) {
+            only_interval = Some(arg);
+        } else {
+            only = Some(arg);
+        }
+    }
 
     let ibkr = IbkrConnection::connect().await?;
     let folder = Path::new(PAIRS);
@@ -74,6 +117,11 @@ async fn main() -> Result<()> {
             if let Err(trouble) = one(&ibkr, &pair.symbol, interval).await {
                 eprintln!("{} {}: {trouble:#}", pair.symbol, interval.spoken());
             }
+
+            // **Every request, not only the ones that worked.** A request that
+            // went unanswered still counted against the limit — pacing is
+            // about what was ASKED, not what came back.
+            tokio::time::sleep(BETWEEN).await;
         }
     }
 
@@ -82,7 +130,7 @@ async fn main() -> Result<()> {
 
 /// One pair, one timeframe, written to its own file.
 async fn one(ibkr: &IbkrConnection, symbol: &str, interval: Interval) -> Result<()> {
-    let mut bars = keep_trying(3, || ibkr.candles(symbol, interval, ASK_FOR))
+    let mut bars = keep_trying(3, || ibkr.candles(symbol, interval, ask_for(interval)))
         .await
         .context("could not fetch")?;
 

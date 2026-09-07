@@ -147,3 +147,20 @@ A LEVEL SENT WHILE IT IS RUNNING IS PICKED UP
   whole job of this card.
 
   The count is the one detail worth having: he sees the number went up.
+
+
+ONE CONNECTION PER CLIENT ID, AND THE RECONNECT HAS TO RESPECT IT
+
+  When the price line dies, the fix is a fresh connection. The old one has to
+  be DROPPED FIRST.
+
+  IBKR allows one connection per client id. Opening a new line while the old
+  is still held means competing with ourselves for that id, and TWS refuses
+  the second -- so the reconnect could never succeed. It printed "could not
+  reach IBKR -- is TWS running?" every thirty seconds while TWS was running
+  perfectly well and the bot itself was the thing in the way.
+
+  That is why `ibkr` is an Option. None exists only inside a reconnect.
+
+  connect_beside() has carried the sentence "IBKR allows one connection per
+  client id" in its own doc since it was written. Nothing read it.

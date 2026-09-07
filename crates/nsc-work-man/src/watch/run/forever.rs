@@ -139,7 +139,7 @@ pub async fn run() -> Result<()> {
     // through it. Failing here is fatal on purpose — unlike a web API this
     // feed needs a program logged in, and a bot that starts up watching
     // nothing is worse than one that says why it did not start.
-    let mut ibkr = IbkrConnection::connect().await?;
+    let mut ibkr = Some(IbkrConnection::connect().await?);
 
     // **Before anything is sized: take out the pairs IBKR cannot serve.**
     //
@@ -147,11 +147,11 @@ pub async fn run() -> Result<()> {
     // that can never report anything. Left in place it costs a refused
     // request on every reload and shows up on /pairs and the heartbeat as
     // though it were being watched.
-    retiring::the_unservable(&client, &ibkr).await;
+    retiring::the_unservable(&client, on_the_line(&ibkr)?).await;
 
     // The same reading used when he sends a level mid-run. One way of turning
     // the files into bands, so the two cannot drift.
-    let first = reload::again(&ibkr, thickness, HashMap::new()).await?;
+    let first = reload::again(on_the_line(&ibkr)?, thickness, HashMap::new()).await?;
     let mut watching = first.watching;
 
     // **Two different nothings, and they need different words.** No levels is
@@ -247,7 +247,8 @@ pub async fn run() -> Result<()> {
             // Sunday would have sat there unarmed until Tuesday.
             if kit.files.changed() {
                 println!("The levels changed. Reading them again.");
-                watching = armed(&client, &ibkr, thickness, watching, &mut kit).await?;
+                watching =
+                    armed(&client, on_the_line(&ibkr)?, thickness, watching, &mut kit).await?;
             }
 
             let _ = tell.send(snapshot(&watching, &calendar));
@@ -258,7 +259,7 @@ pub async fn run() -> Result<()> {
 
         let closed = line::listen(
             &client,
-            &ibkr,
+            on_the_line(&ibkr)?,
             &mut watching,
             thickness,
             &calendar,
@@ -277,7 +278,8 @@ pub async fn run() -> Result<()> {
             // pair added to a live one would never be asked about.
             Ok(Closed::LevelsChanged) => {
                 trouble.mended(&client, &mut kit.pulse).await?;
-                watching = armed(&client, &ibkr, thickness, watching, &mut kit).await?;
+                watching =
+                    armed(&client, on_the_line(&ibkr)?, thickness, watching, &mut kit).await?;
 
                 // Straight back, no thirty-second pause. He is standing there
                 // having just sent it.
@@ -299,8 +301,21 @@ pub async fn run() -> Result<()> {
                 // Failing to reconnect keeps the old line rather than stopping.
                 // The gateway may be halfway through starting up, and the next
                 // pass round is thirty seconds away.
+                // ── AND THE OLD LINE HAS TO GO FIRST ──
+                //
+                // **IBKR allows one connection per client id.** Opening a new
+                // one while the old is still held means competing with
+                // ourselves for that id, and TWS refuses the second — so the
+                // reconnect could NEVER succeed. It printed "could not reach
+                // IBKR — is TWS running?" every thirty seconds while TWS was
+                // running perfectly well and the bot itself was in the way.
+                //
+                // `connect_beside` has said "one connection per client id" in
+                // its own doc since it was written. Nothing read it.
+                ibkr = None;
+
                 match IbkrConnection::connect().await {
-                    Ok(fresh) => ibkr = fresh,
+                    Ok(fresh) => ibkr = Some(fresh),
                     Err(trouble) => eprintln!("Could not reach IBKR again: {trouble:#}"),
                 }
             }
@@ -328,4 +343,16 @@ fn say_what_the_calendar_allows(calendar: &Rules) {
     }
 
     println!("Send the bot /help. Its commands are in the menu beside the box.\n");
+}
+
+/// The live connection, or a plain error saying there is not one.
+///
+/// **It is an `Option` because a reconnect has to DROP the old line before it
+/// opens a new one** — IBKR allows one connection per client id, and holding
+/// the old one means competing with ourselves for it.
+///
+/// `None` only exists inside a reconnect, which lasts a moment.
+fn on_the_line(ibkr: &Option<IbkrConnection>) -> anyhow::Result<&IbkrConnection> {
+    ibkr.as_ref()
+        .ok_or_else(|| anyhow::anyhow!("the line to IBKR is down and being opened again"))
 }

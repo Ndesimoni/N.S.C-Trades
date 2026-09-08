@@ -42,7 +42,8 @@
 <script>
 // Rust replaces these two lines.
 const candle = /*__CANDLE__*/;
-const part   = /*__PART__*/;
+const part    = /*__PART__*/;
+const anchors = /*__ANCHORS__*/;
 const bars   = /*__BARS__*/;
 const levels = /*__LEVELS__*/;
 
@@ -276,6 +277,38 @@ function chart(){
   });
   now.textContent = fmt(last);
   svg.appendChild(now);
+
+  // ── THE POINTS A TRENDLINE COULD START FROM ──
+  //
+  // Letters above the highs, numbers below the lows. He taps two and the line
+  // is drawn between them.
+  //
+  // **Empty on every other card.** A chart is only labelled when he is being
+  // asked to pick from it — labels on a signal would answer a question nobody
+  // asked.
+  anchors.forEach(one => {
+    const cx = LEFT + step * one.at + step / 2;
+
+    // **Clear of the candle, on the side the eye already looks.** A label on
+    // top of the wick it belongs to is one you have to move your head to read.
+    const away = one.high ? -18 : 18;
+    const cy = Math.max(14, Math.min(H - 8, y(parseFloat(one.price)) + away));
+
+    svg.appendChild(make("circle", {
+      cx, cy, r:9,
+      fill: one.high ? "var(--down)" : "var(--up)",
+      opacity:0.92
+    }));
+
+    const tag = make("text", {
+      x:cx, y:cy + 4, "text-anchor":"middle",
+      fill:"#fff", "font-size":11, "font-weight":700,
+      "font-family":"var(--data)"
+    });
+
+    tag.textContent = one.label;
+    svg.appendChild(tag);
+  });
 
   document.getElementById("from").textContent = bars[0].at;
   document.getElementById("span").textContent = bars.length + " candles";

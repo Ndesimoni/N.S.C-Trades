@@ -144,6 +144,7 @@ fn chart(
                     .map_or_else(|| "null".to_string(), |many| many.to_string()),
             ),
             ("/*__PART__*/", mark.as_json().to_string()),
+            ("/*__ANCHORS__*/", mark.labels().to_string()),
         ],
         out,
     )

@@ -12,6 +12,7 @@
 //!     cargo run -p nsc-work-man --bin cards -- setup              a rung 3 signal
 //!     cargo run -p nsc-work-man --bin cards -- bundle       all three, one signal
 //!     cargo run -p nsc-work-man --bin cards -- charts   both charts, EVERY pair
+//!     cargo run -p nsc-work-man --bin cards -- anchors  a chart to pick two points from
 //!     cargo run -p nsc-work-man --bin cards -- heartbeat          the quiet day
 //!     cargo run -p nsc-work-man --bin cards -- armed             a level went live
 //!     cargo run -p nsc-work-man --bin cards -- trouble down       the line is off
@@ -26,6 +27,7 @@
 //! state hardest to draw, where price is close enough to the edge that the
 //! labels crowd.
 
+mod anchors;
 mod asking;
 mod beat;
 mod bundle;
@@ -68,6 +70,12 @@ async fn main() -> Result<()> {
     // Rung 3, drawn on the two gold candles off his own screenshot. No TWS.
     if wanted == "bundle" {
         return bundle::bundle(&client).await;
+    }
+
+    // **No feed needed.** It draws from saved candles, which is the point:
+    // the picking has to be judged by eye, and that must not wait on IBKR.
+    if wanted == "anchors" {
+        return anchors::show(&client).await;
     }
 
     if wanted == "setup" {

@@ -9,7 +9,7 @@
 //! ```text
 //!   candle/     what ONE candle is
 //!   pattern/    what a RUN of them does — reads the above
-//!   indicator/  numbers off the price series
+//!   anchor/     where a trendline is allowed to start
 //! ```
 //!
 //! **Everything is measured in ATR, never in points.** A three-point body is
@@ -19,5 +19,6 @@
 //! There is no feed in here, no clock and no global state — and not by
 //! discipline. `Cargo.toml` has no `reqwest` and no `tokio`, so nothing here
 //! *can* reach out.
+pub mod anchor;
 pub mod candle;
 pub mod pattern;

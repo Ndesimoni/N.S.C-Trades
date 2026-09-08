@@ -15,6 +15,7 @@
 //!
 //! Nothing else the bot sends is framed, so the frame means one thing.
 
+use nsc_ta::anchor::{Anchor, Kind};
 use serde_json::{Value, json};
 
 /// Which card of a setup this is.
@@ -37,7 +38,7 @@ impl Part {
 /// the point where clippy had to be silenced about its argument count, which
 /// is the compiler saying what a reader would.
 #[derive(Debug, Clone, Copy, Default)]
-pub struct Mark {
+pub struct Mark<'a> {
     /// Ring the last `n` candles in red. `None` on the wide chart — a ring at
     /// the far right of two hundred candles points at nothing readable.
     pub ring: Option<usize>,
@@ -46,13 +47,31 @@ pub struct Mark {
     /// A chart he asked for is not a signal and must not wear the badge of
     /// one.
     pub part: Option<Part>,
+
+    /// **Where a trendline could start.** Highs get letters above the candles,
+    /// lows get numbers below, and he taps two.
+    ///
+    /// Empty on every other card. A chart is only labelled when he is being
+    /// asked to pick from it — labels on a signal would be answering a
+    /// question nobody asked.
+    pub anchors: &'a [Anchor],
 }
 
-impl Mark {
+impl<'a> Mark<'a> {
     /// A chart that belongs to nothing — a review chart, or a preview with no
     /// shape on it.
     pub fn plain() -> Self {
         Mark::default()
+    }
+
+    /// **A chart he is being asked to pick two points from.** No setup frame:
+    /// this is a question, not a signal.
+    pub fn picking(anchors: &'a [Anchor]) -> Self {
+        Mark {
+            ring: None,
+            part: None,
+            anchors,
+        }
     }
 
     /// Part of a setup, with no ring.
@@ -60,6 +79,7 @@ impl Mark {
         Mark {
             ring: None,
             part: Some(Part::of_three(which)),
+            anchors: &[],
         }
     }
 
@@ -68,6 +88,7 @@ impl Mark {
         Mark {
             ring: Some(candles),
             part: Some(Part::of_three(which)),
+            anchors: &[],
         }
     }
 
@@ -77,5 +98,46 @@ impl Mark {
             None => Value::Null,
             Some(part) => json!({ "which": part.which, "of": part.of }),
         }
+    }
+
+    /// What the template draws the labels from.
+    ///
+    /// **Letters for highs, numbers for lows**, so a pair that mixes the two
+    /// is obvious at a glance. Connecting a high to a low is almost never a
+    /// trendline he meant to draw, and one shared A-to-J sequence would hide
+    /// it completely.
+    pub(super) fn labels(self) -> Value {
+        let mut highs = 0;
+        let mut lows = 0;
+
+        let rows: Vec<Value> = self
+            .anchors
+            .iter()
+            .map(|one| {
+                let label = match one.kind {
+                    Kind::High => {
+                        highs += 1;
+                        // A, B, C ... and past Z it keeps counting rather than
+                        // wrapping round to A and offering two of them.
+                        char::from_u32(u32::from(b'A') + highs - 1)
+                            .map(String::from)
+                            .unwrap_or_else(|| highs.to_string())
+                    }
+                    Kind::Low => {
+                        lows += 1;
+                        lows.to_string()
+                    }
+                };
+
+                json!({
+                    "at": one.at,
+                    "price": one.price.to_string(),
+                    "high": one.kind == Kind::High,
+                    "label": label,
+                })
+            })
+            .collect();
+
+        json!(rows)
     }
 }

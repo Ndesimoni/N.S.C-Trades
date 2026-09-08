@@ -204,3 +204,42 @@ fn spacing_wider_than_the_chart_leaves_one() {
 
     assert_eq!(highs(&held, 5, 999).len(), 1);
 }
+
+/// **THE SECOND ONE HE CAUGHT.**
+///
+/// A flat stretch is full of local highs — every little wiggle is the highest
+/// within a few candles of itself. Ranked by price they can fill the whole
+/// list, while a real swing high further along gets one place.
+///
+/// Prominence is how much of a peak it actually is: how far price travelled
+/// away from it. It is the difference between a candle that IS a local high
+/// and one that LOOKS like a high.
+#[test]
+fn a_real_turn_beats_a_wiggle_in_a_flat_range() {
+    // A flat, noisy stretch, then one genuine peak that towers over it.
+    let mut rows: Vec<(&str, &str)> = Vec::new();
+
+    for _ in 0..4 {
+        rows.extend([("101", "100"), ("100", "99"), ("102", "101"), ("100", "99")]);
+    }
+
+    // The real turn: up hard, one top, back down hard.
+    rows.extend([
+        ("110", "104"),
+        ("125", "115"),
+        ("140", "128"),
+        ("128", "118"),
+        ("112", "104"),
+    ]);
+
+    let bars = run(&rows);
+    let held: Vec<&Bar> = bars.iter().collect();
+
+    let found = highs(&held, 2, 2);
+    let places: Vec<usize> = found.iter().map(|one| one.at).collect();
+
+    assert!(
+        places.contains(&18),
+        "the one real peak has to be offered: {places:?}"
+    );
+}

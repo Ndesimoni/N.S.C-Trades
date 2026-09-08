@@ -100,14 +100,37 @@ fn pick(bars: &[&Bar], want: usize, apart: usize, kind: Kind) -> Vec<Anchor> {
         }
     }
 
-    // **Too many is a phone full of buttons**, so the tallest survive — but
-    // only after the local test has already spread them out, so this is
-    // choosing between peaks rather than between bars of one.
+    // ── TOO MANY IS A PHONE FULL OF BUTTONS, SO THE MOST PROMINENT SURVIVE ──
+    //
+    // **Not the highest, and that is the second thing he caught.** Ranked by
+    // price, gold's ten lows came back as five small wiggles in the flat range
+    // at the left — lowest in absolute terms only because the chart rose
+    // afterwards — while every real turn in the rally got one each.
+    //
+    // PROMINENCE IS HOW MUCH OF A PEAK IT ACTUALLY IS: how far price travelled
+    // away from it before turning back. A wiggle in a flat stretch has almost
+    // none. A swing high at the top of a rally has a lot. It is the difference
+    // between a candle that IS a local high and one that LOOKS like a high,
+    // which is what he was pointing at.
     if found.len() > want {
-        found.sort_by(|a, b| match kind {
-            Kind::High => b.price.cmp(&a.price).then(a.at.cmp(&b.at)),
-            Kind::Low => a.price.cmp(&b.price).then(a.at.cmp(&b.at)),
-        });
+        let stands_out = |one: &Anchor| {
+            let from = one.at.saturating_sub(reach);
+            let to = (one.at + reach + 1).min(bars.len());
+
+            match kind {
+                Kind::High => {
+                    let floor = (from..to).map(|at| bars[at].low).min();
+                    floor.map(|low| one.price - low)
+                }
+                Kind::Low => {
+                    let roof = (from..to).map(|at| bars[at].high).max();
+                    roof.map(|high| high - one.price)
+                }
+            }
+            .unwrap_or_default()
+        };
+
+        found.sort_by(|a, b| stands_out(b).cmp(&stands_out(a)).then(a.at.cmp(&b.at)));
 
         found.truncate(want);
     }

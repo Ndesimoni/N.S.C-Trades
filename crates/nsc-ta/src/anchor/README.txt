@@ -71,6 +71,21 @@ THE ONE THAT MATTERS: LOCAL, NOT HIGHEST
   Only one candle in any window can be the highest in it, so that cannot
   happen. it_offers_peaks_rather_than_bars_of_one_peak still pins it.
 
+  RANKED BY PROMINENCE WHEN THERE ARE TOO MANY, not by price. A flat stretch
+  is full of local highs -- every little wiggle is the highest within a few
+  candles of itself -- and ranked by price they fill the list while a real
+  swing high further along gets one place.
+
+  Prominence is how far price travelled away from the pivot. It is the
+  difference between a candle that IS a local high and one that LOOKS like a
+  high, which is what he was pointing at when he said some were left unmapped.
+
+  ANY TWO ARE A VALID PAIR. Letters and numbers are two names, not two kinds.
+  It was written as a warning that mixing them was probably a mis-tap, and he
+  corrected it: "there will be times I tell you we are drawing from 4 right
+  down to E". A line cutting across a range from a low to a high is a line he
+  draws.
+
   HOW MANY APPEAR DEPENDS ON THE CHART, which is what he asked for. A quiet
   stretch holds three peaks and offers three. The count is a ceiling, not a
   quota.

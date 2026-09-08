@@ -24,30 +24,53 @@ const BY_DEFAULT: &str = "XAUUSD";
 
 /// How many of each to offer.
 ///
-/// **Six and six.** More than that and the buttons stop fitting his phone;
-/// fewer and the peak he wants is often not among them.
+/// **Ten and ten.** His call, 8 September 2026: *"we should have multiple of
+/// those small numbers so we can really get the accuracy."*
+///
+/// He draws lines that cut across a range — from a low up to a high — so the
+/// pair he wants is often not two of the same kind, and a short list of only
+/// the biggest turns would not hold it.
 ///
 /// **How many actually appear depends on the chart**, which is his point: a
 /// quiet stretch holds three peaks and offers three. This is a ceiling, not a
 /// quota.
-const OFFER: usize = 6;
+const OFFER: usize = 10;
 
 /// How far apart two of them must be, in candles.
 ///
 /// **How far either side a candle must be the highest to count as a peak.**
 ///
-/// Eight on a 4-hour chart is a little over a day each way. Wider and the
-/// rising troughs of a staircase stop qualifying — which is exactly the fault
-/// he found, where every offered low came from one dip at the left.
-const APART: usize = 8;
+/// Four is deliberately tight, so small turns qualify and he has something to
+/// aim at. Prominence then decides which survive the cap, so a tight reach
+/// costs precision rather than filling the list with wiggles.
+const APART: usize = 4;
 
-pub async fn show(client: &reqwest::Client, wanted: Option<&str>) -> Result<()> {
-    let stem = wanted.unwrap_or(BY_DEFAULT).replace('/', "").to_uppercase();
+/// `anchors XAUUSD 10 4` — ten of each, and a candle only has to beat four
+/// either side.
+///
+/// **Both settable, because the right numbers are a matter of taste and he is
+/// the one with the taste.** Narrow the reach and smaller pivots qualify;
+/// raise the count and more of them are shown.
+pub async fn show(client: &reqwest::Client, args: &[String]) -> Result<()> {
+    let stem = args
+        .first()
+        .map(String::as_str)
+        .unwrap_or(BY_DEFAULT)
+        .replace('/', "")
+        .to_uppercase();
+
+    let number = |at: usize, fallback: usize| {
+        args.get(at)
+            .and_then(|one| one.parse().ok())
+            .unwrap_or(fallback)
+    };
+
+    let (offer, apart) = (number(1, OFFER), number(2, APART));
     let (all, spoken) = saved(&stem)?;
     let recent: Vec<&Bar> = all.iter().rev().take(200).rev().collect();
 
-    let mut found = anchor::highs(&recent, OFFER, APART);
-    found.extend(anchor::lows(&recent, OFFER, APART));
+    let mut found = anchor::highs(&recent, offer, apart);
+    found.extend(anchor::lows(&recent, offer, apart));
 
     let symbol = nsc_core::levels::with_slash(&stem);
 
@@ -73,13 +96,17 @@ pub async fn show(client: &reqwest::Client, wanted: Option<&str>) -> Result<()> 
     )?;
 
     let words = format!(
-        "Pick two points for a trendline on <b>{}</b>, the {spoken} chart.",
+        "Pick two points for a trendline on <b>{}</b>, the {spoken} chart.\n\n\
+         <i>up to {offer} of each, a peak beats {apart} candles either side</i>",
         pair.symbol,
     );
 
     telegram::send_to(client, &OWNER.to_string(), &[picture.as_path()], &words).await?;
 
-    println!("  {} anchors offered", found.len());
+    println!(
+        "  {stem}: {} anchors at offer={offer} apart={apart}",
+        found.len()
+    );
     Ok(())
 }
 

@@ -102,10 +102,15 @@ impl<'a> Mark<'a> {
 
     /// What the template draws the labels from.
     ///
-    /// **Letters for highs, numbers for lows**, so a pair that mixes the two
-    /// is obvious at a glance. Connecting a high to a low is almost never a
-    /// trendline he meant to draw, and one shared A-to-J sequence would hide
-    /// it completely.
+    /// **Letters for highs, numbers for lows** — two names, not two kinds.
+    ///
+    /// It was written as a warning: a pair that mixed them was probably a
+    /// mis-tap. He corrected that on 8 September 2026 — *"there will be times
+    /// I tell you we are drawing from 4 right down to E"* — and he is right.
+    /// A line across a range from a low to a high is a line he draws.
+    ///
+    /// So the two sequences are only so that ten of each can be told apart on
+    /// one chart. **Any two are a valid pair.**
     pub(super) fn labels(self) -> Value {
         let mut highs = 0;
         let mut lows = 0;

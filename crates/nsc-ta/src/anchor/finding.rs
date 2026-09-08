@@ -24,18 +24,29 @@ pub enum Kind {
     Low,
 }
 
-/// The highest candles, **spread out**.
+/// The peaks, **wherever they sit on the chart**.
 ///
-/// ## Why spacing is the whole problem
+/// ## Not the highest candles, and that is the whole point
 ///
-/// The five highest bars on a chart are nearly always five bars of one peak.
-/// Offered as five buttons they would be five ways to pick the same point, and
-/// the peak he actually wants two hundred candles back would not be on the
-/// list at all.
+/// It was the highest candles once, spread out by a spacing rule. He saw the
+/// picture on 8 September 2026 and named what was wrong with it:
 ///
-/// So it takes the highest, then refuses anything within `apart` candles of
-/// something already taken, and keeps going. What comes back is peaks rather
-/// than bars.
+/// > *"There are still so many higher lows that we have not marked."*
+///
+/// On a rising chart the five LOWEST lows are all bunched in the dip at the
+/// left. Every one of them is offered and not one is useful, because an
+/// uptrend line is drawn through HIGHER lows — and a higher low is nowhere
+/// near being the lowest.
+///
+/// So a candle is a peak when it is the highest **within `apart` candles of
+/// itself**, wherever that is on the page. A peak halfway up a rally counts,
+/// even though a dozen candles to its right are taller.
+///
+/// ## And that also solves the original problem
+///
+/// The five highest BARS are nearly always five bars of one peak — five ways
+/// to press the same point. A local test cannot do that: only one candle in
+/// any window is the highest in it.
 ///
 /// **Sorted oldest first**, because that is the order he reads a chart in and
 /// the order the letters should run.
@@ -49,41 +60,58 @@ pub fn lows(bars: &[&Bar], want: usize, apart: usize) -> Vec<Anchor> {
 }
 
 fn pick(bars: &[&Bar], want: usize, apart: usize, kind: Kind) -> Vec<Anchor> {
-    let mut candidates: Vec<(usize, Decimal)> = bars
-        .iter()
-        .enumerate()
-        .map(|(at, bar)| {
-            let price = match kind {
-                Kind::High => bar.high,
-                Kind::Low => bar.low,
-            };
+    let reach = apart.max(1);
 
-            (at, price)
-        })
-        .collect();
+    let price_at = |at: usize| match kind {
+        Kind::High => bars[at].high,
+        Kind::Low => bars[at].low,
+    };
 
-    // Best first. **Ties keep the older candle**, so a flat top offers its
-    // left edge — which is where the eye puts the peak, and where a line drawn
-    // by hand would start.
-    candidates.sort_by(|a, b| match kind {
-        Kind::High => b.1.cmp(&a.1).then(a.0.cmp(&b.0)),
-        Kind::Low => a.1.cmp(&b.1).then(a.0.cmp(&b.0)),
-    });
+    // ── EVERY LOCAL PEAK, WHEREVER IT SITS ──
+    //
+    // Highest within `reach` candles either side. A tie keeps the OLDER
+    // candle — a flat top reads as a peak at its left edge, which is where a
+    // hand-drawn line starts — so the test to the left is strict and the one
+    // to the right allows equals.
+    let mut found: Vec<Anchor> = Vec::new();
 
-    let mut taken: Vec<Anchor> = Vec::new();
+    for at in 0..bars.len() {
+        let price = price_at(at);
+        let from = at.saturating_sub(reach);
+        let to = (at + reach + 1).min(bars.len());
 
-    for (at, price) in candidates {
-        if taken.len() == want {
-            break;
+        let stands = (from..to).all(|other| {
+            if other == at {
+                return true;
+            }
+
+            let theirs = price_at(other);
+
+            match (kind, other < at) {
+                (Kind::High, true) => theirs < price,
+                (Kind::High, false) => theirs <= price,
+                (Kind::Low, true) => theirs > price,
+                (Kind::Low, false) => theirs >= price,
+            }
+        });
+
+        if stands {
+            found.push(Anchor { at, price, kind });
         }
-
-        if taken.iter().any(|one| one.at.abs_diff(at) < apart) {
-            continue;
-        }
-
-        taken.push(Anchor { at, price, kind });
     }
 
-    taken.sort_by_key(|one| one.at);
-    taken
+    // **Too many is a phone full of buttons**, so the tallest survive — but
+    // only after the local test has already spread them out, so this is
+    // choosing between peaks rather than between bars of one.
+    if found.len() > want {
+        found.sort_by(|a, b| match kind {
+            Kind::High => b.price.cmp(&a.price).then(a.at.cmp(&b.at)),
+            Kind::Low => a.price.cmp(&b.price).then(a.at.cmp(&b.at)),
+        });
+
+        found.truncate(want);
+    }
+
+    found.sort_by_key(|one| one.at);
+    found
 }

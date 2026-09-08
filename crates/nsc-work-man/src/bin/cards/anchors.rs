@@ -21,16 +21,22 @@ const SAVED: &str = "data/history/AUDUSD-4-hour.csv";
 
 /// How many of each to offer.
 ///
-/// **Five and five.** More than that and the buttons stop fitting his phone;
+/// **Six and six.** More than that and the buttons stop fitting his phone;
 /// fewer and the peak he wants is often not among them.
-const OFFER: usize = 5;
+///
+/// **How many actually appear depends on the chart**, which is his point: a
+/// quiet stretch holds three peaks and offers three. This is a ceiling, not a
+/// quota.
+const OFFER: usize = 6;
 
 /// How far apart two of them must be, in candles.
 ///
-/// **The whole reason it offers peaks rather than bars.** Twenty on a 4-hour
-/// chart is a little over three days — close enough to catch two separate
-/// touches of the same line, far enough that one peak cannot fill the list.
-const APART: usize = 20;
+/// **How far either side a candle must be the highest to count as a peak.**
+///
+/// Eight on a 4-hour chart is a little over a day each way. Wider and the
+/// rising troughs of a staircase stop qualifying — which is exactly the fault
+/// he found, where every offered low came from one dip at the left.
+const APART: usize = 8;
 
 pub async fn show(client: &reqwest::Client) -> Result<()> {
     let all = saved()?;

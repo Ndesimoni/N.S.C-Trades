@@ -48,19 +48,32 @@ THE FILES
   README.txt   This file.
 
 
-THE ONE THAT MATTERS: SPACING
+THE ONE THAT MATTERS: LOCAL, NOT HIGHEST
 
-  The five highest bars on a chart are nearly always five bars of ONE peak.
+  A candle is a peak when it is the highest WITHIN `apart` CANDLES OF ITSELF,
+  wherever that is on the page. A peak halfway up a rally counts, even though
+  a dozen candles to its right are taller.
 
-  Offered as five buttons they would be five ways to pick the same point --
-  and the peak two hundred candles back, which is the one he wants for a
-  trendline, would not be on the list at all.
+  IT WAS THE HIGHEST CANDLES FIRST, and he saw what was wrong with it the
+  moment he looked at the picture: "there are still so many higher lows that
+  we have not marked."
 
-  So it takes the highest, then refuses anything within `apart` candles of
-  something already taken, and keeps going.
+  On a rising chart the lowest lows are all bunched in the dip at the left.
+  Every one of them gets offered and not one is useful -- because an uptrend
+  line is drawn through HIGHER lows, and a higher low is nowhere near being
+  the lowest. The line he actually trades could not be drawn at all.
 
-  it_offers_peaks_rather_than_bars_of_one_peak is that test. Take the spacing
-  out and it goes red.
+  a_rising_chart_offers_its_higher_lows is that test, and its mirror
+  a_falling_chart_offers_its_lower_highs.
+
+  THE LOCAL TEST ALSO SOLVES THE ORIGINAL PROBLEM. The five highest BARS are
+  nearly always five bars of one peak -- five ways to press the same point.
+  Only one candle in any window can be the highest in it, so that cannot
+  happen. it_offers_peaks_rather_than_bars_of_one_peak still pins it.
+
+  HOW MANY APPEAR DEPENDS ON THE CHART, which is what he asked for. A quiet
+  stretch holds three peaks and offers three. The count is a ceiling, not a
+  quota.
 
 
 TWO SMALLER DECISIONS, BOTH DELIBERATE

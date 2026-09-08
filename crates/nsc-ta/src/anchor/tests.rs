@@ -114,14 +114,85 @@ fn a_tie_keeps_the_older_candle() {
     assert_eq!(highs(&held, 1, 1)[0].at, 1);
 }
 
-/// Fewer candles than asked for is not an error, and neither is none.
+/// Fewer peaks than asked for is not an error, and neither is none.
+///
+/// **Two candles hold one peak, not two.** Only one of them can be the higher
+/// of the pair, which is the local test working rather than a shortage.
 #[test]
 fn a_short_chart_offers_what_it_has() {
     let bars = run(&[("10", "8"), ("12", "9")]);
     let held: Vec<&Bar> = bars.iter().collect();
 
-    assert_eq!(highs(&held, 5, 1).len(), 2);
+    assert_eq!(highs(&held, 5, 1).len(), 1);
     assert!(highs(&[], 5, 1).is_empty());
+}
+
+/// **THE ONE HE FOUND.**
+///
+/// On a rising chart the lowest lows are all bunched in the dip at the left.
+/// Ranked by depth, every offered low comes from there and not one is useful —
+/// because an uptrend line is drawn through HIGHER lows, and a higher low is
+/// nowhere near being the lowest.
+///
+/// His words, 8 September 2026: *"there are still so many higher lows that we
+/// have not marked."*
+#[test]
+fn a_rising_chart_offers_its_higher_lows() {
+    // A dip, then a staircase up: each trough higher than the last.
+    let bars = run(&[
+        ("10", "8"),
+        ("9", "5"),
+        ("10", "7"),
+        ("13", "10"),
+        ("12", "9"),
+        ("15", "12"),
+        ("17", "14"),
+        ("16", "13"),
+        ("19", "16"),
+        ("21", "18"),
+        ("20", "17"),
+        ("23", "20"),
+    ]);
+    let held: Vec<&Bar> = bars.iter().collect();
+
+    let found = lows(&held, 5, 1);
+    let places: Vec<usize> = found.iter().map(|one| one.at).collect();
+
+    assert!(
+        places.len() > 1,
+        "one deep trough is not a trendline: {places:?}"
+    );
+
+    // The rising troughs are at 4, 7 and 10. At least one has to be offered,
+    // or a line through higher lows cannot be drawn at all.
+    assert!(
+        places.iter().any(|at| *at >= 4),
+        "the higher lows are the whole point: {places:?}"
+    );
+}
+
+/// **And the same going the other way.** A falling chart's downtrend line is
+/// drawn through LOWER highs, which are not the highest highs.
+#[test]
+fn a_falling_chart_offers_its_lower_highs() {
+    let bars = run(&[
+        ("23", "20"),
+        ("21", "18"),
+        ("22", "19"),
+        ("18", "15"),
+        ("19", "16"),
+        ("15", "12"),
+        ("16", "13"),
+        ("12", "9"),
+    ]);
+    let held: Vec<&Bar> = bars.iter().collect();
+
+    let places: Vec<usize> = highs(&held, 5, 1).iter().map(|one| one.at).collect();
+
+    assert!(
+        places.iter().any(|at| *at >= 4),
+        "a lower high is still a high: {places:?}"
+    );
 }
 
 /// Spacing wide enough to swallow the chart leaves exactly one — never none,

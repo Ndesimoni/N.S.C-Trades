@@ -294,6 +294,16 @@ function chart(){
   anchors.forEach(one => {
     const cx = LEFT + step * one.at + step / 2;
 
+    // **A pill, so a two-character label fits inside it.** It was a fixed
+    // circle, and "AA" and "10" spilled out — which only shows once there are
+    // more than nine of a kind, so it looked right at the settings it was
+    // built at and broke at the ones he was told he could use.
+    //
+    // **Declared here, before anything reads it.** It was written below the
+    // collision loop that measures against it, and a `const` read before its
+    // line throws — which killed the whole loop and drew NO labels at all.
+    const badge = Math.max(18, 11 + one.label.length * 7);
+
     // **Clear of the candle, on the side the eye already looks.** A label on
     // top of the wick it belongs to is one you have to move your head to read.
     const away = one.high ? -18 : 18;
@@ -302,8 +312,11 @@ function chart(){
     // **Pushed further out until it is clear**, never sideways. Sideways would
     // move it away from the candle it names, and then it names the wrong one.
     for (let guard = 0; guard < 8; guard++) {
+      // **Measured against each label's own width**, now they are not all the
+      // same size. A fixed 20 let a wide one sit under a narrow one.
       const clash = placed.some(was =>
-        Math.abs(was.cx - cx) < 20 && Math.abs(was.cy - cy) < 20
+        Math.abs(was.cx - cx) < (was.badge + badge) / 2 + 2 &&
+        Math.abs(was.cy - cy) < 20
       );
 
       if (!clash) break;
@@ -311,10 +324,11 @@ function chart(){
     }
 
     cy = Math.max(14, Math.min(H - 8, cy));
-    placed.push({ cx, cy });
+    placed.push({ cx, cy, badge });
 
-    svg.appendChild(make("circle", {
-      cx, cy, r:9,
+    svg.appendChild(make("rect", {
+      x: cx - badge / 2, y: cy - 9,
+      width: badge, height: 18, rx: 9,
       fill: one.high ? "var(--down)" : "var(--up)",
       opacity:0.92
     }));

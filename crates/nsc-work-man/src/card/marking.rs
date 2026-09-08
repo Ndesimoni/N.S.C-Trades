@@ -122,11 +122,7 @@ impl<'a> Mark<'a> {
                 let label = match one.kind {
                     Kind::High => {
                         highs += 1;
-                        // A, B, C ... and past Z it keeps counting rather than
-                        // wrapping round to A and offering two of them.
-                        char::from_u32(u32::from(b'A') + highs - 1)
-                            .map(String::from)
-                            .unwrap_or_else(|| highs.to_string())
+                        letter(highs)
                     }
                     Kind::Low => {
                         lows += 1;
@@ -144,5 +140,72 @@ impl<'a> Mark<'a> {
             .collect();
 
         json!(rows)
+    }
+}
+
+/// The nth label: **A to Z, then AA, AB, and on.**
+///
+/// ## Why not just add to `b'A'`
+///
+/// It was `char::from_u32(b'A' + n - 1)`, which is right for twenty-six and
+/// quietly wrong after: the 27th comes out as `[`, the 30th as `^`, the 40th
+/// as `h`. There was a fallback for an invalid character and it never fired,
+/// because those ARE valid characters — just not letters.
+///
+/// Unreachable at ten of each, and reachable the moment he asks for more:
+/// `anchors XAUUSD 30 3` is a command he has been given. Found on the
+/// 8 September read-back rather than by seeing `^` on a chart.
+fn letter(nth: u32) -> String {
+    let mut left = nth;
+    let mut out = String::new();
+
+    while left > 0 {
+        let step = (left - 1) % 26;
+
+        out.insert(0, char::from(b'A' + step as u8));
+        left = (left - 1) / 26;
+    }
+
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::letter;
+
+    #[test]
+    fn it_counts_through_the_alphabet() {
+        assert_eq!(letter(1), "A");
+        assert_eq!(letter(26), "Z");
+    }
+
+    /// **Past Z it must stay letters.** It used to give `[`, `^` and `h`.
+    #[test]
+    fn past_z_it_carries_rather_than_running_into_punctuation() {
+        assert_eq!(letter(27), "AA");
+        assert_eq!(letter(28), "AB");
+        assert_eq!(letter(52), "AZ");
+        assert_eq!(letter(53), "BA");
+
+        for n in 1..=200 {
+            let out = letter(n);
+
+            assert!(
+                out.chars().all(|c| c.is_ascii_uppercase()),
+                "label {n} came out as {out:?}"
+            );
+        }
+    }
+
+    /// **Every label is different**, or two buttons name the same point.
+    #[test]
+    fn no_two_are_the_same() {
+        let all: Vec<String> = (1..=200).map(letter).collect();
+        let mut sorted = all.clone();
+
+        sorted.sort();
+        sorted.dedup();
+
+        assert_eq!(sorted.len(), all.len());
     }
 }

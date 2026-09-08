@@ -243,3 +243,44 @@ fn a_real_turn_beats_a_wiggle_in_a_flat_range() {
         "the one real peak has to be offered: {places:?}"
     );
 }
+
+/// **A big peak must beat a small sharp one.**
+///
+/// Prominence measured over the same few candles as the pivot test asks "how
+/// tall is this compared with its immediate neighbours" — and a spike out of a
+/// tight range wins that against the highest point on the chart, whose
+/// neighbours are nearly as tall as it is.
+///
+/// The peak that dominates the chart is the one a trendline is drawn from.
+#[test]
+fn the_peak_that_dominates_beats_a_sharp_little_spike() {
+    let mut rows: Vec<(&str, &str)> = Vec::new();
+
+    // A tight range with one sharp spike out of it — tall against neighbours.
+    for _ in 0..3 {
+        rows.extend([("100", "99"), ("101", "100"), ("100", "99")]);
+    }
+    rows.push(("130", "101"));
+    for _ in 0..3 {
+        rows.extend([("100", "99"), ("101", "100"), ("100", "99")]);
+    }
+
+    // A far bigger peak, approached and left gently — short against its own
+    // neighbours, and the highest thing on the chart by a distance.
+    for step in [
+        "140", "160", "180", "195", "200", "195", "180", "160", "140",
+    ] {
+        rows.push((step, "99"));
+    }
+
+    let bars = run(&rows);
+    let held: Vec<&Bar> = bars.iter().collect();
+
+    let places: Vec<usize> = highs(&held, 1, 3).iter().map(|one| one.at).collect();
+
+    assert_eq!(
+        places,
+        vec![23],
+        "the 200 peak dominates the chart; the 130 spike only beats its neighbours"
+    );
+}

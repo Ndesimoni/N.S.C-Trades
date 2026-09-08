@@ -75,7 +75,7 @@ async fn main() -> Result<()> {
     // **No feed needed.** It draws from saved candles, which is the point:
     // the picking has to be judged by eye, and that must not wait on IBKR.
     if wanted == "anchors" {
-        return anchors::show(&client).await;
+        return anchors::show(&client, std::env::args().nth(2).as_deref()).await;
     }
 
     if wanted == "setup" {

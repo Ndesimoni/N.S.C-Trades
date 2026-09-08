@@ -6,9 +6,9 @@
 
 use std::path::{Path, PathBuf};
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use nsc_core::candle::Bar;
-use nsc_core::levels::{Band, Pair, Timeframe};
+use nsc_core::levels::{Band, Pair};
 use nsc_ta::anchor;
 use nsc_work_man::card;
 use nsc_work_man::places::{OWNER, PREVIEW};
@@ -16,8 +16,11 @@ use nsc_work_man::telegram;
 use rust_decimal::Decimal;
 use std::str::FromStr;
 
-/// Where the saved candles are.
-const SAVED: &str = "data/history/AUDUSD-4-hour.csv";
+/// Which pair to draw when he does not name one.
+///
+/// **One he actually watches.** It was AUD/USD, which came off his list on
+/// 6 September — so the sample was of a chart he no longer looks at.
+const BY_DEFAULT: &str = "XAUUSD";
 
 /// How many of each to offer.
 ///
@@ -38,38 +41,40 @@ const OFFER: usize = 6;
 /// he found, where every offered low came from one dip at the left.
 const APART: usize = 8;
 
-pub async fn show(client: &reqwest::Client) -> Result<()> {
-    let all = saved()?;
+pub async fn show(client: &reqwest::Client, wanted: Option<&str>) -> Result<()> {
+    let stem = wanted.unwrap_or(BY_DEFAULT).replace('/', "").to_uppercase();
+    let (all, spoken) = saved(&stem)?;
     let recent: Vec<&Bar> = all.iter().rev().take(200).rev().collect();
 
     let mut found = anchor::highs(&recent, OFFER, APART);
     found.extend(anchor::lows(&recent, OFFER, APART));
 
+    let symbol = nsc_core::levels::with_slash(&stem);
+
     let pair = Pair {
-        symbol: "AUD/USD".into(),
-        digits: 5,
+        digits: nsc_core::levels::digits_for(&stem),
+        symbol,
         nightly_break_minutes: 0,
         approach_share: None,
         levels: Vec::new(),
     };
 
-    let out = PathBuf::from(PREVIEW).join("anchors.png");
+    let out = PathBuf::from(PREVIEW).join(format!("anchors-{stem}.png"));
 
     let picture = card::render_marked(
         "chart.html",
         &recent,
         &[] as &[Band],
         &pair.symbol,
-        "4h",
+        if spoken == "4-hour" { "4h" } else { "1h" },
         pair.digits,
         card::Mark::picking(&found),
         &out,
     )?;
 
     let words = format!(
-        "Pick two points for a trendline on <b>{}</b>, the {} chart.",
+        "Pick two points for a trendline on <b>{}</b>, the {spoken} chart.",
         pair.symbol,
-        Timeframe::H4.name(),
     );
 
     telegram::send_to(client, &OWNER.to_string(), &[picture.as_path()], &words).await?;
@@ -78,9 +83,21 @@ pub async fn show(client: &reqwest::Client) -> Result<()> {
     Ok(())
 }
 
-/// The saved candles, oldest first.
-fn saved() -> Result<Vec<Bar>> {
-    let text = std::fs::read_to_string(Path::new(SAVED))?;
+/// The saved candles, oldest first, **and which timeframe they turned out to
+/// be**.
+///
+/// **The 4-hour if there is one, the 1-hour otherwise.** Gold has no 4-hour
+/// file — it has never been downloaded — and refusing to draw a sample over a
+/// missing CSV would be refusing to answer the question he asked.
+fn saved(stem: &str) -> Result<(Vec<Bar>, &'static str)> {
+    let (file, spoken) = ["4-hour", "1-hour"]
+        .iter()
+        .map(|which| (format!("data/history/{stem}-{which}.csv"), *which))
+        .find(|(file, _)| Path::new(file).exists())
+        .with_context(|| format!("no saved candles for {stem} — run --bin history"))?;
+
+    let text = std::fs::read_to_string(Path::new(&file))
+        .with_context(|| format!("could not read {file}"))?;
     let mut out = Vec::new();
 
     for line in text.lines().skip(1) {
@@ -101,5 +118,5 @@ fn saved() -> Result<Vec<Bar>> {
         });
     }
 
-    Ok(out)
+    Ok((out, spoken))
 }

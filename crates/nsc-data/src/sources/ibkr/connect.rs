@@ -40,6 +40,14 @@ impl IbkrConnection {
         Self::open(1).await
     }
 
+    /// A third line, two client ids along, for the Telegram commands that
+    /// touch money — /trading reading the balance, /stop closing everything.
+    /// Short-lived: opened for the command, dropped after it. On its own id
+    /// so it can never throw the watcher or the inbox's chart line off.
+    pub async fn connect_for_orders() -> Result<Self, IbkrError> {
+        Self::open(2).await
+    }
+
     /// The line itself. `along` is added to the client id from `.env`.
     async fn open(along: i32) -> Result<Self, IbkrError> {
         register_timezone_alias("Gulf Standard Time", "Asia/Dubai");

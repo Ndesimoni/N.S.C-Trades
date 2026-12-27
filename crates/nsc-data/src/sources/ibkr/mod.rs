@@ -11,6 +11,7 @@ mod candles;
 mod connect;
 mod contract;
 mod error;
+mod orders;
 mod serves;
 mod ticks;
 
@@ -19,4 +20,5 @@ mod tests;
 
 pub use connect::IbkrConnection;
 pub use error::IbkrError;
+pub use orders::{Bracket, Held, step_for};
 pub use serves::Serves;

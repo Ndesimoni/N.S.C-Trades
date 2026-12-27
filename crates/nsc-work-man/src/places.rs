@@ -44,3 +44,9 @@ pub const PATTERNS: &str = "config/patterns.toml";
 
 /// Where cards are drawn, so the design can be opened in a browser.
 pub const PREVIEW: &str = "preview";
+
+/// Risk, reward, stop placement and the day limit.
+pub const TRADING: &str = "config/trading.toml";
+
+/// What a swing high and low are. The stop sits behind one.
+pub const SWINGS: &str = "config/swings.toml";

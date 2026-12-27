@@ -27,6 +27,9 @@ THE FILES
 
   error.rs     What can go wrong, and whether another go would help.
 
+  orders/      Placing trades: the bracket (entry, stop and target sent
+               together), the balance, positions, and close-everything.
+
   ticks/       The live price line.
 
   tests.rs     Empty for now.

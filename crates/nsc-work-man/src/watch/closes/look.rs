@@ -294,7 +294,8 @@ impl Closes {
                         && thickness.says_setups_on(interval.stored())
                     {
                         self.setup(
-                            client, seen, &live, &bars, bar, interval, &patterns, &rules, pulse,
+                            client, ibkr, seen, &live, &bars, bar, interval, &patterns, &rules,
+                            pulse,
                         )
                         .await;
                     }

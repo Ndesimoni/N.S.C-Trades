@@ -31,7 +31,7 @@ mod hearing;
 mod one;
 mod pairs;
 mod picture;
-mod talking;
+pub(crate) mod talking;
 mod tapped;
 mod words;
 

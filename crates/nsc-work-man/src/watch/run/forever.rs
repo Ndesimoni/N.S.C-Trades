@@ -133,6 +133,12 @@ pub async fn run() -> Result<()> {
     // **Started here and not earlier, because it now WRITES.** Tapping "took
     // it" under a setup puts a row in `signal_labels`, so the inbox needs the
     // record open before it starts listening.
+    // ── The trading desk, before the inbox can be asked about it ──
+    //
+    // **Said out loud either way.** A desk that did not start means /auto on
+    // answers "not set up" — never that it silently trades on defaults.
+    crate::desk::open();
+
     tokio::spawn(crate::inbox::run(client.clone(), standing, record.clone()));
 
     // **The line to TWS, opened once.** Every candle and every price comes

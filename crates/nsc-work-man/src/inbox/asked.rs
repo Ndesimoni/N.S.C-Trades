@@ -22,8 +22,11 @@ use crate::places::{OWNER, PREVIEW};
 ///
 /// **Also registered with Telegram**, so these appear in the tap-list beside
 /// the message box and he never types one.
-pub const COMMANDS: [(&str, &str); 7] = [
+pub const COMMANDS: [(&str, &str); 10] = [
     ("status", "Is it running, and what is close?"),
+    ("trading", "Auto on or off, risk, balance, open trades"),
+    ("auto", "/auto on trades every setup, /auto off stops"),
+    ("stop", "Kill switch: auto off, close everything"),
     ("news", "What is coming up — today or this week"),
     ("pairs", "See your pairs, and change one"),
     ("chart", "See a pair's chart"),

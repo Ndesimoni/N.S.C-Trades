@@ -37,6 +37,7 @@ impl Closes {
     pub(super) async fn setup(
         &mut self,
         client: &reqwest::Client,
+        ibkr: &nsc_data::sources::ibkr::IbkrConnection,
         seen: &Watching,
         live: &[Band],
         bars: &[Bar],
@@ -162,6 +163,26 @@ impl Closes {
         // record wants to know where the shape starts, not only where it
         // finished.
         let spans_from = history[history.len().saturating_sub(signal.shape.candles())];
+
+        // ── AND THEN, IF AUTO IS ON, THE TRADE ──
+        //
+        // After the card, so he sees the setup before he sees the order. It
+        // does nothing at all with auto off.
+        //
+        // **Inside the zone only.** The amber tier — it came close and did
+        // not touch — is sent as a card for him to look at, and that is all.
+        // His words: the red one is "the only one that asks him to act".
+        if matches!(signal.standing, nsc_strategy::Standing::Inside { .. }) {
+            crate::desk::on_signal(
+                ibkr,
+                client,
+                &seen.pair.symbol,
+                signal.shape.up(),
+                &history,
+                normal,
+            )
+            .await;
+        }
 
         recording::keep_signal(
             client,

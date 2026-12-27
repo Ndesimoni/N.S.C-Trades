@@ -38,6 +38,13 @@ pub async fn handle(
         return asked::help(client, token).await;
     }
 
+    // **Trading first among the rest.** /stop is the kill switch, and
+    // nothing half-finished may swallow it.
+    if let Some(answer) = crate::desk::heard(client, token, text).await {
+        *adding = Adding::default();
+        return answer;
+    }
+
     if text == "/status" {
         return asked::status(client, token, standing).await;
     }

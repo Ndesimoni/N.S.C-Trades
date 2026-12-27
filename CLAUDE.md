@@ -1,8 +1,21 @@
 # nsc_trades — project rules
 
-Reads forex charts and sends trading signals to Telegram. Rust workspace.
-**Version 1 sends signals and places no trades.** Trading is Phase 6 and does
-not exist in this code.
+Reads forex charts, sends trading signals to Telegram, and — with `/auto on`
+— places them at IBKR. Rust workspace.
+
+**Trading was allowed on 27 December 2026, at his word, live accounts
+included.** It is held to these rails, and loosening any of them is a decision
+for him, not a refactor:
+
+- **Auto starts OFF on every start.** A crash never resumes trading.
+- **The stop goes in with the entry**, as one bracket. Never a trade without
+  one.
+- **Size comes from the money at risk**, capped at `max_risk_percent`.
+- **The day limit turns auto off**, and it does not turn itself back on.
+- **`/stop` closes everything.**
+- **Orders are never retried** — a timeout may mean it went through.
+- **The trade maths lives in `nsc-strategy::trade`**, so the simulator and the
+  live bot size and place the same trade.
 
 **There is no code right now.** It was cleared on 14 August 2026 and is being
 rebuilt against a settled data design: the broker's chart is the truth, every
@@ -270,10 +283,11 @@ cargo run -p nsc-work-man --bin keep   # saved candles into the record
 cargo test -p nsc-data -- --ignored    # the queries, against a real database
 ```
 
-**These still do not exist:**
+The simulator, **as of 27 December 2026**:
 
 ```sh
-cargo run -p nsc-backtest              # test rules against history
+cargo run -p nsc-work-man --bin history   # fill data/history/ (TWS running)
+cargo run -p nsc-backtest                 # his rules over that history
 ```
 
 The bot itself is `cargo run -p nsc-work-man` — his name for the crate, not
@@ -291,5 +305,4 @@ The bot itself is `cargo run -p nsc-work-man` — his name for the crate, not
   Mark it `ambiguous` and leave it out of the numbers.
 - Reload settings while the bot is running. Restart instead — the restart is
   how you know which rules produced which signals.
-- Add trading code. Version 1 sends signals only, and `features.execution`
-  being `false` is not a gap waiting to be helpfully filled in.
+- Weaken a trading rail (above) without him asking for it by name.

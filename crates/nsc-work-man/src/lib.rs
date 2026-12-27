@@ -11,6 +11,7 @@
 //! `feed/` here any more, and nothing in this crate holds a broker's address.
 
 pub mod card;
+pub mod desk;
 pub mod inbox;
 pub mod places;
 pub mod retry;

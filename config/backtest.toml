@@ -1,0 +1,23 @@
+# ── The simulator ──────────────────────────────────────────────────────────
+#
+# Risk, reward and where the stop goes are NOT here. They are in
+# config/trading.toml, the same file the live bot reads -- so the simulation
+# and the bot can never be quietly set differently.
+
+# What one round trip costs -- spread plus slippage -- in normal candles of the
+# timeframe traded. 0.05 on gold's 4-hour is about a dollar. Set it to 0 and
+# every result looks better than any broker will let it be.
+cost = 0.05
+
+# Candles skipped at the start, so the first normal-candle size and the first
+# swings have history under them.
+warmup = 60
+
+# How many candles back the setup finder is handed each time. The live bot
+# fetches 400, so this is 400 -- a different number is a different bot.
+window = 400
+
+# Which timeframes to look for setups on. The live bot only TRADES the ones
+# config/levels.toml [setups] switches on (4h and daily as of December 2026);
+# the 1-hour is here so you can see whether turning it on would help.
+timeframes = ["1h", "4h", "1d"]

@@ -7,7 +7,7 @@
 # ───────────────────────────────────────────────────────────────────────────
 [workspace]
 resolver = "3"
-members  = ["crates/nsc-core", "crates/nsc-ta", "crates/nsc-strategy", "crates/nsc-work-man", "crates/nsc-data"]
+members  = ["crates/nsc-core", "crates/nsc-ta", "crates/nsc-strategy", "crates/nsc-work-man", "crates/nsc-data", "crates/nsc-backtest"]
 
 
 [workspace.package]

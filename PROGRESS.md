@@ -6,13 +6,44 @@ Updated whenever a piece of work finishes — that is a rule in `CLAUDE.md`. A
 progress file that is out of date is worse than none, because the next decision
 gets made against it.
 
+> **SWINGS AND TREND ARE BACK — 27 DECEMBER 2026, AT HIS WORD**, to carry
+> Fibonacci and the chart patterns. `nsc-ta::swing`, built to BabyPips'
+> definition: two lower highs each side for a swing high, two higher lows for
+> a swing low. `strength = 2` lives in `config/swings.toml`.
+>
+> **A swing is known two candles after it prints**, and carries `known_at` to
+> say so. Trend is a higher high AND a higher low (or both lower). A close
+> through the last higher low ends the uptrend at once. 12 tests.
+>
+> **Not yet checked on real candles.** IBKR answered nothing on Sunday
+> 27 December, so the count-per-history check — the old finder's bug was 51
+> swings in 30,000 candles — still has to be run.
+>
+> ```text
+> [x]  swings and trend
+> [ ]  swings checked on real history
+> [ ]  Fibonacci, from the last swing pair, in the trend's direction
+> [ ]  chart patterns: double top/bottom, head and shoulders, triangles
+> [x]  trade plan: stop past the swing, 2R target, size from 1% risk
+> [x]  auto trading at IBKR: bracket orders, /auto /risk /trading /stop
+> [ ]  auto trading checked on a real fill (markets open)
+> [x]  the simulator: `cargo run -p nsc-backtest`, 18 tests
+> [ ]  the simulator run on real history (markets open)
+> ```
+>
+> **TRADING IS IN, 27 DECEMBER 2026, LIVE ACCOUNTS ALLOWED, AT HIS WORD.**
+> `nsc-strategy::trade` plans and sizes; `nsc-data` IBKR `orders/` sends the
+> bracket; `nsc-work-man::desk` holds the switch. Only INSIDE-the-zone setups
+> trade. Auto starts off on every start. Untested against a real fill — the
+> market was shut the day it was written.
+
 ```
 [x]  done
 [~]  started, not finished
 [ ]  not started
 ```
 
-**Five crates · 388 tests · 24 against a real database · 10 against a real database · clippy clean · it watches his levels, says what
+**Six crates · 464 tests · clippy clean · it watches his levels, says what
 happens at them, and tells him when it cannot.**
 
 ```
@@ -512,8 +543,8 @@ and that is a finding rather than a failure.
       plainly rather than implying an entry
 - [ ] **What makes him skip one.** The `skip` layer has nothing in it. Every
       qualifying shape at a level will fire until he says what he leaves alone
-- [ ] **Nothing has measured these against the 38%.** That needs
-      `nsc-backtest`, which does not exist
+- [ ] **Nothing has measured these against the 38%.** `nsc-backtest`
+      exists as of 27 December 2026; it needs history to run on
 
 ---
 

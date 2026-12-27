@@ -1119,6 +1119,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "nsc-backtest"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "nsc-core",
+ "nsc-strategy",
+ "nsc-ta",
+ "rust_decimal",
+ "serde",
+ "thiserror 2.0.20",
+ "toml",
+]
+
+[[package]]
 name = "nsc-core"
 version = "0.1.0"
 dependencies = [

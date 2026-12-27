@@ -1,0 +1,27 @@
+# ── nsc-backtest ───────────────────────────────────────────────────────────
+# THE SIMULATOR. His rules, run over years of saved candles, one candle at a
+# time, with the same code the live bot uses -- nsc-strategy::look to find
+# the setup, nsc-strategy::trade to place the stop, the target and the size.
+#
+# NO NETWORK, NO TOKIO. It reads files in data/history and nothing else, so
+# a run today and a run next month on the same files give the same answer.
+# ───────────────────────────────────────────────────────────────────────────
+
+[package]
+name    = "nsc-backtest"
+version = { workspace = true }
+edition = { workspace = true }
+
+[dependencies]
+nsc-core     = { workspace = true }
+nsc-ta       = { workspace = true }
+nsc-strategy = { workspace = true }
+
+rust_decimal = { workspace = true }
+chrono       = { workspace = true }
+serde        = { workspace = true }
+toml         = { workspace = true }
+thiserror    = { workspace = true }
+
+# The binary only. The library uses typed errors.
+anyhow = { workspace = true }

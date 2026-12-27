@@ -44,6 +44,16 @@ pub fn traded(pattern: Pattern) -> Option<Traded> {
 }
 
 impl Traded {
+    /// Bullish — a buy. Every shape he trades points one way or the other.
+    pub fn up(self) -> bool {
+        match self {
+            Traded::Push { up }
+            | Traded::Engulfing { up }
+            | Traded::Harami { up }
+            | Traded::Marching { up } => up,
+        }
+    }
+
     /// How many candles the shape is made of.
     ///
     /// **Marching is the only three-candle one he trades**, and `touching`

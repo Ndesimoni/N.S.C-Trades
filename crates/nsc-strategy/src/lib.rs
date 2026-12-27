@@ -47,6 +47,7 @@ pub mod refused;
 pub mod rules;
 pub mod shape;
 pub mod standing;
+pub mod trade;
 
 #[cfg(test)]
 mod tests;

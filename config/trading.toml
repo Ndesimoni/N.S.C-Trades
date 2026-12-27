@@ -1,0 +1,47 @@
+# ── Trading: how big, where out, and when to stop ──────────────────────────
+#
+# Read once at start. A change needs a restart -- that is how you know which
+# settings placed which trade. /risk and /auto in Telegram change the running
+# copy and say so; this file is what it starts from.
+
+# Off at start, always. /auto on turns it on. A restart -- a crash, a reboot,
+# TWS dropping -- comes back OFF, so the bot never resumes trading on its own
+# after something went wrong.
+auto = false
+
+# The account size the simulation starts from. The live bot reads the real
+# balance from IBKR instead.
+capital = 10000
+
+# What one losing trade costs, as a percent of the account. 1 means a loss at
+# the stop takes $100 off $10,000 -- whatever the pair, whatever the stop.
+risk_percent = 1
+
+# The most /risk will accept. Typing /risk 30 for 3.0 is refused, not obeyed.
+max_risk_percent = 3
+
+# Take profit at this many times the stop distance. 2 means risk $100 to make
+# $200.
+reward = 2
+
+# How far past the swing the stop sits, in normal candles. The swing low itself
+# is where everybody's stop is, and price often pokes through it by a little
+# before turning. 0.25 on gold's 1-hour is a few dollars.
+stop_buffer = 0.25
+
+# The nearest a stop may be, in normal candles. A swing right under the entry
+# makes a tiny stop and a huge position, and ordinary noise stops it out.
+# Closer than this and the stop is moved OUT to this distance.
+min_stop = 0.5
+
+# The furthest, in normal candles. A swing far away makes a stop the trade
+# cannot justify. Further than this and the trade is refused, not shrunk.
+max_stop = 4
+
+# Stop for the day once today's losses reach this percent. Auto turns off and
+# says so. It does not turn itself back on.
+daily_loss_percent = 3
+
+# One open trade per pair. A second signal on a pair already in a trade is
+# recorded and refused.
+one_per_pair = true

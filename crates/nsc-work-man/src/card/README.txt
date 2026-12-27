@@ -64,7 +64,9 @@ THE FILES
               works out a price.
 
   chrome.rs   Runs Chrome headless, clears the last picture out of the way
-              first, then cuts the white strip off the bottom.
+              first, then cuts the white strip off the bottom. WHICH Chrome
+              is CHROME_PATH in .env (the Mac's own when unset), and
+              CHROME_FLAGS adds the two switches Chromium needs in Docker.
 
   error.rs    CardError. A missing template is settled; a disk busy for a
               moment is not.

@@ -6,7 +6,31 @@ use std::process::{Command, Stdio};
 use super::CardError;
 use super::waiting::wait_for;
 
-const CHROME: &str = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+/// Where Chrome is on his Mac — used when `CHROME_PATH` is not set.
+const ON_HIS_MAC: &str = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+/// Which Chrome to run. **`CHROME_PATH` in `.env` wins** — on the server it
+/// is Chromium at `/usr/bin/chromium`. Unset, it is the Mac's, as it always
+/// was, so nothing changes on his machine.
+fn chrome() -> String {
+    std::env::var("CHROME_PATH")
+        .ok()
+        .filter(|p| !p.trim().is_empty())
+        .unwrap_or_else(|| ON_HIS_MAC.to_string())
+}
+
+/// Extra switches, from `CHROME_FLAGS`, split on spaces.
+///
+/// **The server needs two that the Mac must not have.** Inside Docker,
+/// Chromium's sandbox cannot start (`--no-sandbox`), and the container's
+/// shared memory is too small for a page (`--disable-dev-shm-usage`) — it
+/// crashes mid-draw and leaves an empty file. On the Mac the sandbox works
+/// and should stay on, so these come from the environment, not the code.
+fn extra_flags() -> Vec<String> {
+    std::env::var("CHROME_FLAGS")
+        .map(|f| f.split_whitespace().map(String::from).collect())
+        .unwrap_or_default()
+}
 
 /// How wide every card is.
 const WIDTH: u32 = 860;
@@ -49,8 +73,9 @@ const PIXELS_PER_POINT: u32 = 2;
 /// their inputs owned rather than borrowed. It is the top item in
 /// `PROGRESS.md`. Do not add a seventh caller without reading that first.
 pub fn shoot(page: &Path, height: u32, out: &Path) -> Result<(), CardError> {
-    if !Path::new(CHROME).exists() {
-        return Err(CardError::NoChrome(CHROME.into()));
+    let chrome = chrome();
+    if !Path::new(&chrome).exists() {
+        return Err(CardError::NoChrome(chrome));
     }
 
     clear_the_way(out)?;
@@ -65,7 +90,8 @@ pub fn shoot(page: &Path, height: u32, out: &Path) -> Result<(), CardError> {
     // That was tried, as a fix for a clash that turned out not to exist. The
     // real clash was two copies of the bot writing the same card file. See
     // inbox/hearing.rs.
-    let done = Command::new(CHROME)
+    let done = Command::new(&chrome)
+        .args(extra_flags())
         .args([
             "--headless",
             "--disable-gpu",

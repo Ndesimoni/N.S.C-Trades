@@ -30,6 +30,10 @@ gets made against it.
 > [x]  5, 15 and 30 minute timeframes: off by default, switched on in
 >      config/levels.toml; pulled by --bin history, run by the simulator
 > [ ]  the short timeframes' history checked — how far back IBKR serves
+> [x]  hosting: Dockerfile, IB Gateway + bot in docker-compose (`--profile
+>      server`), Chrome path from .env, docs/hosting.md for Oracle's free ARM
+>      server. Image built and a card drawn inside it, 27 December 2026
+> [ ]  hosting tried on a real server, on the paper account
 > [ ]  his own strategies — to be designed by him, then measured
 > [ ]  combining strategies — later, at his word
 > [x]  trade plan: stop past the swing, 2R target, size from 1% risk

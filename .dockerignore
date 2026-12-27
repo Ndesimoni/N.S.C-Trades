@@ -1,0 +1,13 @@
+# Never in the image.
+.env
+*.pem
+
+# Big, and rebuilt inside the image anyway.
+target/
+
+# Mounted from the host at run time, not baked in.
+data/
+preview/
+
+.git/
+.DS_Store

@@ -20,6 +20,15 @@ Start here if the question is "how do I use it" rather than "how does it work".
 
 ---
 
+## Running it on a server
+
+[`hosting.md`](hosting.md)
+
+The bot, its database and IB Gateway on one Linux server — Oracle Cloud's
+free ARM one, step by step — so the Mac can be switched off. Paper first.
+
+---
+
 ## Bugs
 
 [`bugs/`](bugs/)

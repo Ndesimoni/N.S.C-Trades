@@ -54,7 +54,10 @@ services:
       #
       # Not 5433 either -- his task_flow project is already on it. Found on
       # 30 August by trying, which is the only way this is ever found.
-      - "5434:5432"
+      #
+      # **127.0.0.1, not every network.** Without it the database answers the
+      # whole internet on a server -- and on a laptop, the café's wifi.
+      - "127.0.0.1:5434:5432"
 
     volumes:
       - nsc-db:/var/lib/postgresql/data
@@ -67,6 +70,68 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  # ── IB Gateway: the line to IBKR, on the server ─────────────────────────
+  #
+  # ONLY WITH `--profile server`. On his Mac TWS is open on the desktop and
+  # plain `docker compose up -d` starts the database and nothing else, as it
+  # always has.
+  #
+  # The community image with IBC inside, which types the login and restarts
+  # Gateway every night without asking his phone. About once a week IBKR asks
+  # anyway -- approve it in the IBKR app, or the bot loses its line.
+  #
+  # Multi-architecture: the same tag runs on Intel and on Oracle's free ARM.
+  #
+  # **NO PORTS.** The IBKR API has no password and no encryption: anything
+  # that can reach this port can trade the account. Only `bot`, on the
+  # private network Compose makes, can reach it.
+  ib-gateway:
+    profiles: ["server"]
+    image: ghcr.io/gnzsnz/ib-gateway:10.45.1c
+    container_name: nsc-ib-gateway
+    restart: always
+    environment:
+      TWS_USERID: ${TWS_USERID:-}
+      TWS_PASSWORD: ${TWS_PASSWORD:-}
+      # paper or live. CHANGE GATEWAY_PORT WITH IT -- see .env.example.
+      TRADING_MODE: ${TRADING_MODE:-paper}
+      READ_ONLY_API: "no"
+      AUTO_RESTART_TIME: "11:45 PM"
+      TWOFA_TIMEOUT_ACTION: restart
+      RELOGIN_AFTER_TWOFA_TIMEOUT: "yes"
+      TIME_ZONE: Etc/UTC
+      TZ: Etc/UTC
+
+  # ── The bot itself, on the server ──────────────────────────────────────
+  bot:
+    profiles: ["server"]
+    build: .
+    container_name: nsc-bot
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ib-gateway:
+        condition: service_started
+    env_file: .env
+    environment:
+      # Inside the private network the services find each other by name.
+      IBKR_HOST: ib-gateway
+      # 4004 is Gateway's PAPER port inside the image, 4003 its LIVE one.
+      IBKR_PORT: ${GATEWAY_PORT:-4004}
+      DATABASE_URL: postgres://nsc:${POSTGRES_PASSWORD:-nsc}@db:5432/nsc_trades
+      CHROME_PATH: /usr/bin/chromium
+      CHROME_FLAGS: --no-sandbox --disable-dev-shm-usage
+      TZ: UTC
+    # His levels, the last cards drawn, and downloaded history live on the
+    # host, so a rebuild or a crash never loses them.
+    volumes:
+      - ./config:/app/config
+      - ./preview:/app/preview
+      - ./data:/app/data
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: "512mb"
 
 volumes:
   nsc-db:

@@ -49,6 +49,9 @@ fn main() -> Result<()> {
     let strategy = nsc_strategy::load(Path::new("config/strategy.toml"))?;
     let patterns = nsc_ta::pattern::load(Path::new("config/patterns.toml"))?;
     let thickness = load_thickness(Path::new("config/levels.toml"))?;
+    let candles = nsc_ta::candle::load(Path::new("config/candles.toml"))?;
+    let setups = nsc_strategy::setups::load(Path::new("config/setups.toml"))?;
+    let tested = setups.tested()?;
 
     let mut names: Vec<_> = std::fs::read_dir("config/pairs")
         .context("could not read config/pairs")?
@@ -88,40 +91,54 @@ fn main() -> Result<()> {
                 continue;
             };
 
-            let inputs = Inputs {
-                pair: &pair,
-                timeframe: stored,
-                minutes,
-                bars: &bars,
-                highers: &highers,
-                thickness,
-                patterns: &patterns,
-                strategy: &strategy,
-                trading: &trading,
-                strength,
-                sim: &sim,
-            };
-            let walked = walk(&inputs)?;
-            let span = (
-                bars.first().map(|b| b.datetime.clone()),
-                bars.last().map(|b| b.datetime.clone()),
-            );
-            walks.push(report::Walk {
-                symbol: pair.symbol.clone(),
-                timeframe: stored.clone(),
-                live: thickness.says_setups_on(stored),
-                span,
-                walked,
-            });
+            for &strategy_name in &tested {
+                let inputs = Inputs {
+                    strategy_name,
+                    candles: &candles,
+                    setups: &setups,
+                    pair: &pair,
+                    timeframe: stored,
+                    minutes,
+                    bars: &bars,
+                    highers: &highers,
+                    thickness,
+                    patterns: &patterns,
+                    strategy: &strategy,
+                    trading: &trading,
+                    strength,
+                    sim: &sim,
+                };
+                let walked = walk(&inputs)?;
+                let span = (
+                    bars.first().map(|b| b.datetime.clone()),
+                    bars.last().map(|b| b.datetime.clone()),
+                );
+                walks.push(report::Walk {
+                    strategy: strategy_name,
+                    symbol: pair.symbol.clone(),
+                    timeframe: stored.clone(),
+                    live: thickness.says_setups_on(stored),
+                    span,
+                    walked,
+                });
+            }
         }
     }
 
-    let trades: Vec<_> = walks
-        .iter()
-        .flat_map(|w| w.walked.trades.iter().cloned())
-        .collect();
-    let money = book::run(&trades, &trading);
+    report::header(&trading, &sim);
 
-    report::print(&walks, &trades, &money, &trading, &sim);
+    // **Each strategy on its own account.** Combining them is a later
+    // decision; for now each one is measured as if it were the only one.
+    for strategy in &tested {
+        let mine: Vec<&report::Walk> = walks.iter().filter(|w| w.strategy == *strategy).collect();
+        let trades: Vec<_> = mine
+            .iter()
+            .flat_map(|w| w.walked.trades.iter().cloned())
+            .collect();
+        let money = book::run(&trades, &trading);
+        report::print(*strategy, &mine, &trades, &money);
+    }
+
+    report::footer();
     Ok(())
 }

@@ -1,0 +1,38 @@
+# ── The strategies ──────────────────────────────────────────────────────────
+#
+# Each one decides only BUY or SELL and on which candle. Where the stop goes,
+# the 2R target and the 1% size are the same for all of them --
+# config/trading.toml.
+#
+#   zone       one of his four shapes inside one of his zones    (LIVE)
+#   wick       hammer / hanging man / shooting star / inverted hammer,
+#              its wick in one of his zones
+#   fib        a pullback to 38.2 / 50 / 61.8 in a trend, confirmed by a
+#              candle shape in the trend's direction on that same candle
+#   double     double top / bottom, on the first close through the neckline
+#   shoulders  head and shoulders / inverse, likewise
+#   triangle   ascending / descending / symmetrical, on the first close out
+#
+# ONLY `zone` TRADES LIVE. The rest are run by the simulator, each on its
+# own, so every one gets its own numbers. Putting one live -- or combining
+# them -- is a decision made after reading those numbers, not before.
+
+# Which ones `cargo run -p nsc-backtest` runs.
+test = ["zone", "wick", "fib", "double", "shoulders", "triangle"]
+
+[fib]
+# BabyPips: the three that get the most attention.
+ratios = ["0.382", "0.5", "0.618"]
+
+# How close counts as reaching a level, in normal candles. 0.1 on gold's
+# 4-hour is about two dollars.
+touch = "0.1"
+
+[chart]
+# How equal two tops (or two shoulders) must be, in normal candles. Half a
+# normal candle apart still reads as "the same high" by eye.
+equal = "0.5"
+
+# The most candles between the pattern's last swing and the breakout. Any
+# later and the break has nothing to do with the pattern.
+within = 30

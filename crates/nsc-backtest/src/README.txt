@@ -4,7 +4,8 @@ nsc-backtest — the simulator
 
 WHAT THIS CRATE IS FOR
 
-  Running his rules over years of saved candles and saying how they did:
+  Running each strategy in config/setups.toml over years of saved candles,
+  each on its own account, and saying how it did:
   win rate, average R per trade, the worst losing run, and what $10,000
   became at 1% a trade.
 
@@ -17,7 +18,7 @@ WHAT THIS CRATE IS FOR
 
 THE SAME CODE AS THE LIVE BOT
 
-  The setup is nsc_strategy::look. The stop, target and size are
+  The setup is nsc_strategy::setups::find. The stop, target and size are
   nsc_strategy::trade. Risk and reward come from config/trading.toml, the
   file the live bot reads. Nothing here has a rule of its own.
 
@@ -62,4 +63,9 @@ THE FILES
   tally.rs     Win rate, average R, worst run, worst drawdown.
   rules.rs     config/backtest.toml -- cost, warmup, window, timeframes.
   tests/       Eighteen.
+
+  CHECKED ON RANDOM PRICES, 27 December 2026: five years of made-up gold,
+  every strategy came out between -0.21 and +0.09 R a trade. A random walk
+  has no edge to find, so near zero is the right answer -- a simulator
+  that found one there would be reading the future.
   README.txt   This file.

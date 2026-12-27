@@ -4,9 +4,9 @@ use std::collections::BTreeMap;
 
 use nsc_core::candle::{Bar, normal_candle};
 use nsc_core::levels::{Pair, Thickness};
+use nsc_strategy::setups::{self, Context, Strategy, find};
 use nsc_strategy::trade::{self, Side, plan};
-use nsc_strategy::{Standing, look};
-use nsc_ta::{pattern, swing};
+use nsc_ta::{candle, pattern, swing};
 use rust_decimal::Decimal;
 
 use super::{Ended, Trade, follow};
@@ -24,7 +24,10 @@ pub struct Inputs<'a> {
     pub bars: &'a [Bar],
     pub highers: &'a [Higher],
     pub thickness: Thickness,
+    pub strategy_name: Strategy,
     pub patterns: &'a pattern::Rules,
+    pub candles: &'a candle::Rules,
+    pub setups: &'a setups::Rules,
     pub strategy: &'a nsc_strategy::Rules,
     pub trading: &'a trade::Rules,
     pub strength: usize,
@@ -65,27 +68,36 @@ pub fn walk(i: &Inputs) -> Result<Walked, BacktestError> {
         };
         let bands = as_of(i.pair, i.thickness, i.highers, closes[at])?;
 
-        let Ok(signal) = look(&window, &bands, normal, i.patterns, i.strategy) else {
+        // **Cut at `at`.** The strategy is handed nothing after this candle.
+        let context = Context {
+            bars: &bars[..=at],
+            window: &window,
+            swings: &swings,
+            normal,
+            bands: &bands,
+            patterns: i.patterns,
+            candles: i.candles,
+            zone: i.strategy,
+            setups: i.setups,
+        };
+        let Some(setup) = find(i.strategy_name, &context) else {
             continue;
         };
 
-        // Inside the zone only — the same line the live desk draws.
-        if !matches!(signal.standing, Standing::Inside { .. }) {
-            *out.refused
-                .entry("close to a zone, not in it".into())
-                .or_default() += 1;
-            continue;
-        }
-
-        let side = if signal.shape.up() {
-            Side::Buy
-        } else {
-            Side::Sell
-        };
+        let side = if setup.up { Side::Buy } else { Side::Sell };
         let planned = match plan(side, bars[at].close, &swings, at, normal, i.trading) {
             Ok(p) => p,
             Err(why) => {
-                *out.refused.entry(why.to_string()).or_default() += 1;
+                // Grouped by KIND — "too far" carries its distance, and a
+                // line per distance is a list nobody reads.
+                let kind = match why {
+                    trade::NoTrade::StopTooFar { .. } => format!(
+                        "the stop would be over {} normal candles away",
+                        i.trading.max_stop
+                    ),
+                    other => other.to_string(),
+                };
+                *out.refused.entry(kind).or_default() += 1;
                 continue;
             }
         };
@@ -103,6 +115,7 @@ pub fn walk(i: &Inputs) -> Result<Walked, BacktestError> {
             .unwrap_or_default();
 
         out.trades.push(Trade {
+            strategy: i.strategy_name,
             symbol: i.pair.symbol.clone(),
             timeframe: i.timeframe.into(),
             side,

@@ -14,6 +14,7 @@ fn rules() -> nsc_strategy::trade::Rules {
 /// A trade on `symbol` opening at hour `open` and closing at hour `close`.
 fn trade(symbol: &str, open: i64, close: i64, win: bool) -> Trade {
     Trade {
+        strategy: nsc_strategy::setups::Strategy::Zone,
         symbol: symbol.into(),
         timeframe: "4h".into(),
         side: Side::Buy,

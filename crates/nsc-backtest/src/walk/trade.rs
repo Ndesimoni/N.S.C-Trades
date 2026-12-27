@@ -1,5 +1,6 @@
 //! One simulated trade.
 
+use nsc_strategy::setups::Strategy;
 use nsc_strategy::trade::Side;
 use rust_decimal::Decimal;
 
@@ -19,6 +20,7 @@ pub enum Ended {
 
 #[derive(Debug, Clone)]
 pub struct Trade {
+    pub strategy: Strategy,
     pub symbol: String,
     pub timeframe: String,
     pub side: Side,

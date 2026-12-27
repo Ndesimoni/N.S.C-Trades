@@ -45,6 +45,7 @@ pub mod place;
 pub mod reasons;
 pub mod refused;
 pub mod rules;
+pub mod setups;
 pub mod shape;
 pub mod standing;
 pub mod trade;

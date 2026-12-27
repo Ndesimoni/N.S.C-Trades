@@ -22,8 +22,13 @@ gets made against it.
 > ```text
 > [x]  swings and trend
 > [ ]  swings checked on real history
-> [ ]  Fibonacci, from the last swing pair, in the trend's direction
-> [ ]  chart patterns: double top/bottom, head and shoulders, triangles
+> [x]  the strategy structure: `nsc-strategy::setups`, one `find` per
+>      strategy, all sharing one stop/target/size. Six wired in as starters:
+>      zone (LIVE), wick, fib, double, shoulders, triangle
+> [x]  readers in nsc-ta: `turn/` (hammer family), `fib/`, `chart/`
+> [x]  the simulator runs each strategy on its own account
+> [ ]  his own strategies — to be designed by him, then measured
+> [ ]  combining strategies — later, at his word
 > [x]  trade plan: stop past the swing, 2R target, size from 1% risk
 > [x]  auto trading at IBKR: bracket orders, /auto /risk /trading /stop
 > [ ]  auto trading checked on a real fill (markets open)
@@ -43,7 +48,7 @@ gets made against it.
 [ ]  not started
 ```
 
-**Six crates · 464 tests · clippy clean · it watches his levels, says what
+**Six crates · 496 tests · clippy clean · it watches his levels, says what
 happens at them, and tells him when it cannot.**
 
 ```

@@ -4,7 +4,7 @@ use super::LevelError;
 use rust_decimal::Decimal;
 use serde::Deserialize;
 
-use super::{Band, Timeframe};
+use super::{Band, Speaks, Timeframe};
 
 /// How thick a band is, per timeframe, as a share of a normal candle.
 ///
@@ -82,46 +82,6 @@ pub struct Thickness {
     /// setting decides what reaches his phone, not what the bot looks at.
     #[serde(default)]
     pub setups: Speaks,
-}
-
-/// Which timeframes speak.
-///
-/// **One type, used twice** — once for close cards and once for setups. They
-/// were the same three fields written out twice, and two copies of a shape
-/// agree right up until one is changed.
-///
-/// **A struct rather than a list**, because `Thickness` is `Copy` and gets
-/// passed by value everywhere. Three fields, because three timeframes are
-/// watched
-/// — `closes/fetch.rs` says which, and a third here would be a setting for
-/// something that never happens.
-#[derive(Debug, Clone, Copy, Deserialize)]
-pub struct Speaks {
-    /// **Off, and that is his answer rather than a default nobody chose.**
-    ///
-    /// It was off for close cards on 31 August, when the 1-hour still sent
-    /// setups. It went off for those too on 5 September: *"the 1-hour should
-    /// not send any notification, no matter what it is."*
-    #[serde(default)]
-    pub h1: bool,
-
-    #[serde(default = "yes")]
-    pub h4: bool,
-
-    /// **The daily, added 31 August 2026 at his word.** A daily candle closing
-    /// at a level is the biggest close card the bot sends.
-    #[serde(default = "yes")]
-    pub d1: bool,
-}
-
-impl Default for Speaks {
-    fn default() -> Self {
-        Speaks {
-            h1: false,
-            h4: true,
-            d1: true,
-        }
-    }
 }
 
 /// The default for `only_breaks` — his setting as of 26 August 2026.
@@ -247,21 +207,6 @@ impl Thickness {
     /// judged and still recorded; it simply says nothing.
     pub fn says_setups_on(&self, stored: &str) -> bool {
         self.setups.says(stored)
-    }
-}
-
-impl Speaks {
-    /// Does this timeframe speak, by its stored spelling — `1h`, `4h`, `1d`?
-    ///
-    /// **Anything else is silence.** A timeframe this has not been taught
-    /// about must not start sending cards because a spelling changed.
-    pub fn says(&self, stored: &str) -> bool {
-        match stored {
-            "1h" => self.h1,
-            "4h" => self.h4,
-            "1d" => self.d1,
-            _ => false,
-        }
     }
 }
 

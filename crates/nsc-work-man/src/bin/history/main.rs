@@ -35,7 +35,19 @@ pub const HISTORY: &str = "data/history";
 /// one to a candle's high or low on the chart he drew it on, and the bot has
 /// to look that candle up. No weekly candles means no weekly trendline can
 /// snap to anything.
-const PULL: [Interval; 4] = [Interval::H1, Interval::H4, Interval::Day, Interval::Week];
+///
+/// **The 5, 15 and 30 minute joined on 27 December 2026.** Pulled every
+/// time, whether or not they are switched on live — the simulator needs
+/// their history to say whether switching them on is worth it.
+const PULL: [Interval; 7] = [
+    Interval::Min5,
+    Interval::Min15,
+    Interval::Min30,
+    Interval::H1,
+    Interval::H4,
+    Interval::Day,
+    Interval::Week,
+];
 
 /// **How long to wait between requests.**
 ///
@@ -68,6 +80,16 @@ fn ask_for(interval: Interval) -> usize {
     match interval {
         Interval::Week => 1_000,
         Interval::Day => 5_000,
+
+        // **Less for the short ones, and NOT MEASURED YET.** IBKR keeps far
+        // less fine-grained history, and a request reaching past what it
+        // keeps can be refused outright rather than cut short. These are
+        // roughly two weeks, three months and seven months — check what comes
+        // back the first time they run, and raise them if IBKR allows.
+        Interval::Min5 => 5_000,
+        Interval::Min15 => 10_000,
+        Interval::Min30 => 10_000,
+
         _ => 30_000,
     }
 }

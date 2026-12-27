@@ -141,10 +141,15 @@ only_breaks = true
 # it fires off the price line and belongs to a BAND, which is weekly, daily or
 # 4-hour depending on which level he drew.
 #
-# Only the timeframes in closes/fetch.rs can be listed here. Anything else is
-# a setting for something that never happens.
+# m5, m15 and m30 -- the 5, 15 and 30 minute -- joined on 27 December 2026.
+# They are OFF. Switch one on, here or under [setups], and the bot starts
+# FETCHING that timeframe; left off, it costs no IBKR request at all. A
+# 5-minute chart at a zone is a card every five minutes, so expect noise.
 # ───────────────────────────────────────────────────────────────────────────
 [close_cards]
+m5 = false
+m15 = false
+m30 = false
 h1 = false
 h4 = true
 d1 = true
@@ -167,8 +172,16 @@ d1 = true
 # looks at, and not what it writes down.
 #
 # Turn h1 back on and the 1-hour speaks again, with no other change.
+#
+# THE SAME SWITCH LETS THE DESK TRADE IT. With /auto on, a setup on any
+# timeframe set true here is traded. m5 = true means trading 5-minute setups
+# -- many more trades, each with a tighter stop and a bigger share of it
+# lost to the spread.
 # ───────────────────────────────────────────────────────────────────────────
 [setups]
+m5 = false
+m15 = false
+m30 = false
 h1 = false
 h4 = true
 d1 = true

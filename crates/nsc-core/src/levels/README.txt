@@ -21,6 +21,9 @@ THE FILES
 
   read.rs     Reading config/levels.toml and config/pairs/*.toml.
 
+  speaks.rs   Which timeframes send a card: 5m, 15m, 30m, 1h, 4h, daily.
+              The short three are off unless he switches them on.
+
   write.rs    ADDING. Putting a level into a pair's file, and starting the
               file if the pair is new.
 

@@ -188,3 +188,40 @@ fn a_candle_with_a_broken_stamp_is_left_out() {
 
     assert_eq!(finished_only(&bars, now, 60).len(), 2);
 }
+
+mod watched_timeframes {
+    //! **The short timeframes cost a request only when he asked for them.**
+
+    use crate::watch::closes::fetch::watched;
+    use nsc_data::source::Interval;
+
+    fn shipped() -> nsc_core::levels::Thickness {
+        nsc_core::levels::load_thickness(std::path::Path::new("../../config/levels.toml"))
+            .expect("config/levels.toml should read")
+    }
+
+    #[test]
+    fn as_shipped_only_the_hour_four_hour_and_daily_are_fetched() {
+        assert_eq!(
+            watched(&shipped()),
+            [Interval::H1, Interval::H4, Interval::Day]
+        );
+    }
+
+    #[test]
+    fn switching_on_fifteen_minute_setups_fetches_fifteen_minutes_only() {
+        let mut t = shipped();
+        t.setups.m15 = true;
+        assert_eq!(
+            watched(&t),
+            [Interval::Min15, Interval::H1, Interval::H4, Interval::Day]
+        );
+    }
+
+    #[test]
+    fn a_close_card_switch_also_fetches_it() {
+        let mut t = shipped();
+        t.close_cards.m5 = true;
+        assert!(watched(&t).contains(&Interval::Min5));
+    }
+}

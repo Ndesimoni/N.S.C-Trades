@@ -19,6 +19,7 @@ mod error;
 mod naming;
 mod read;
 mod remove;
+mod speaks;
 mod watch;
 mod write;
 
@@ -30,7 +31,8 @@ pub use band::{Band, TIMEFRAMES_ORDER, Timeframe};
 pub use close::{Action, AtZone, action, gapped_in, how_deep, what_it_did};
 pub use error::LevelError;
 pub use naming::{digits_for, unit_for, with_slash};
-pub use read::{Pair, Speaks, Thickness, load_pair, load_thickness};
+pub use read::{Pair, Thickness, load_pair, load_thickness};
 pub use remove::{RETIRED, TookOff, restore, retire, retired, take_off, undo};
+pub use speaks::Speaks;
 pub use watch::{Nearness, Side, Watch, came_from, nearness};
 pub use write::{Saved, known, save};

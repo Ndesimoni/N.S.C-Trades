@@ -19,5 +19,6 @@ window = 400
 
 # Which timeframes to look for setups on. The live bot only TRADES the ones
 # config/levels.toml [setups] switches on (4h and daily as of December 2026);
-# the 1-hour is here so you can see whether turning it on would help.
-timeframes = ["1h", "4h", "1d"]
+# the 1-hour and the 5, 15 and 30 minute are here so you can see whether
+# turning them on would help.
+timeframes = ["5m", "15m", "30m", "1h", "4h", "1d"]

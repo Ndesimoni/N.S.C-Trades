@@ -2,33 +2,33 @@
 
 use anyhow::{Context, Result};
 use nsc_core::candle::Bar;
+use nsc_core::levels::Thickness;
 use nsc_data::source::{Interval, MarketDataSource};
 use nsc_data::sources::ibkr::IbkrConnection;
 
 use crate::retry::keep_trying;
 use crate::watch::breathe::breathe;
 
-/// The timeframes he executes on. The level's own timeframe says how thick the
-/// band is; these say which candles report.
+/// The timeframes always watched. The level's own timeframe says how thick
+/// the band is; these say which candles report.
 ///
-/// **Swap in the five-line version below to watch the rules work.** Five
-/// minutes at a zone is a card every five minutes, which is unbearable to
-/// trade on and exactly what you want when you are checking the thing fires
-/// at all. Put it back to two when you have seen what you needed to see.
 /// **The daily joined on 31 August 2026**, at his word: a daily candle should
 /// give a setup, an approach and a close just as the 4-hour does.
-///
-/// It costs almost nothing. A daily candle closes once a day, so `due` asks
-/// about it twice a day where the 1-hour is asked twice an hour.
-pub(super) const REPORT_ON: [Interval; 3] = [Interval::H1, Interval::H4, Interval::Day];
+const ALWAYS: [Interval; 3] = [Interval::H1, Interval::H4, Interval::Day];
 
-// pub(super) const REPORT_ON: [Interval; 5] = [
-//     Interval::Min5,
-//     Interval::Min15,
-//     Interval::Min30,
-//     Interval::H1,
-//     Interval::H4,
-// ];
+/// **The short ones, 27 December 2026, at his word — and only when asked.**
+/// Each is fetched only if `config/levels.toml` switches it on for setups or
+/// close cards. Watched and silent would spend a request every five minutes
+/// per pair on candles nobody hears about.
+const SHORT: [Interval; 3] = [Interval::Min5, Interval::Min15, Interval::Min30];
+
+/// What the watcher asks IBKR for: the short ones he switched on, then the
+/// three that are always watched.
+pub(super) fn watched(thickness: &Thickness) -> Vec<Interval> {
+    let on =
+        |i: &Interval| thickness.says_setups_on(i.stored()) || thickness.says_closes_on(i.stored());
+    SHORT.into_iter().filter(on).chain(ALWAYS).collect()
+}
 
 /// How many candles to ask for.
 ///

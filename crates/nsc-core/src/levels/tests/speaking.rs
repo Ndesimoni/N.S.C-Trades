@@ -57,7 +57,7 @@ fn the_one_hour_does_not_send_close_cards() {
 fn a_timeframe_nothing_watches_says_no() {
     let settings = settings(Speaks::default());
 
-    for never in ["1w", "5m", "15m", "nonsense", ""] {
+    for never in ["1w", "5m", "15m", "30m", "nonsense", ""] {
         assert!(!settings.says_closes_on(never), "{never} is not watched");
     }
 }
@@ -151,12 +151,37 @@ fn the_four_hour_and_the_daily_still_speak() {
 #[test]
 fn a_timeframe_it_does_not_know_is_silent() {
     let all_on = Speaks {
+        m5: true,
+        m15: true,
+        m30: true,
         h1: true,
         h4: true,
         d1: true,
     };
 
     assert!(!all_on.says("1hour"), "the feed's spelling, not ours");
-    assert!(!all_on.says("15m"), "not watched");
+    assert!(
+        !all_on.says("5min"),
+        "the card's spelling, not the stored one"
+    );
+    assert!(!all_on.says("1w"), "not watched");
     assert!(!all_on.says(""), "nothing at all");
+}
+
+/// **The short timeframes are off until he turns them on**, and each one
+/// answers to its own switch — a copy-paste putting `m15` under "30m" would
+/// read perfectly well by eye.
+#[test]
+fn the_short_timeframes_are_off_until_switched_on_one_by_one() {
+    assert!(!Speaks::default().says("5m"));
+    assert!(!Speaks::default().says("15m"));
+    assert!(!Speaks::default().says("30m"));
+
+    let only_15 = Speaks {
+        m15: true,
+        ..Default::default()
+    };
+    assert!(only_15.says("15m"));
+    assert!(!only_15.says("5m"));
+    assert!(!only_15.says("30m"));
 }

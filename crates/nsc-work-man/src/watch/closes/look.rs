@@ -15,7 +15,7 @@ use super::recording;
 use tokio::time::{Duration, Instant, sleep_until};
 
 use super::due::{when_next, worth_asking_again};
-use super::fetch::{REPORT_ON, fetch};
+use super::fetch::{fetch, watched};
 use super::said::Said;
 use crate::watch::{Watching, pulse};
 
@@ -180,7 +180,7 @@ impl Closes {
                 continue;
             }
 
-            for interval in REPORT_ON {
+            for interval in watched(&thickness) {
                 let minutes = interval.minutes();
                 let waiting_on = (seen.pair.symbol.clone(), interval);
 

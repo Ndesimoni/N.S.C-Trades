@@ -27,6 +27,9 @@ gets made against it.
 >      zone (LIVE), wick, fib, double, shoulders, triangle
 > [x]  readers in nsc-ta: `turn/` (hammer family), `fib/`, `chart/`
 > [x]  the simulator runs each strategy on its own account
+> [x]  5, 15 and 30 minute timeframes: off by default, switched on in
+>      config/levels.toml; pulled by --bin history, run by the simulator
+> [ ]  the short timeframes' history checked — how far back IBKR serves
 > [ ]  his own strategies — to be designed by him, then measured
 > [ ]  combining strategies — later, at his word
 > [x]  trade plan: stop past the swing, 2R target, size from 1% risk
@@ -48,7 +51,7 @@ gets made against it.
 [ ]  not started
 ```
 
-**Six crates · 496 tests · clippy clean · it watches his levels, says what
+**Six crates · 500 tests · clippy clean · it watches his levels, says what
 happens at them, and tells him when it cannot.**
 
 ```

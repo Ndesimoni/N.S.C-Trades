@@ -29,6 +29,9 @@ const HIGHER: [(Timeframe, &str, i64); 3] = [
 /// `1h` in config → the file's spelling and the candle's length.
 fn timeframe(stored: &str) -> Option<(&'static str, i64)> {
     match stored {
+        "5m" => Some(("5-minute", 5)),
+        "15m" => Some(("15-minute", 15)),
+        "30m" => Some(("30-minute", 30)),
         "1h" => Some(("1-hour", 60)),
         "4h" => Some(("4-hour", 240)),
         "1d" => Some(("daily", 1_440)),
@@ -79,7 +82,9 @@ fn main() -> Result<()> {
 
         for stored in &sim.timeframes {
             let Some((spoken, minutes)) = timeframe(stored) else {
-                eprintln!("config/backtest.toml: '{stored}' is not 1h, 4h or 1d — skipped");
+                eprintln!(
+                    "config/backtest.toml: '{stored}' is not 5m, 15m, 30m, 1h, 4h or 1d — skipped"
+                );
                 continue;
             };
             let path = file(&name, spoken);

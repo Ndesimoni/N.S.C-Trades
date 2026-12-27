@@ -25,9 +25,12 @@ THE FILES
 
   report.rs   Saying what the candle did, one zone at a time.
 
-  fetch.rs    Asking the feed.
+  fetch.rs    Asking the feed, and WHICH timeframes to ask about: the
+              1-hour, 4-hour and daily always, and the 5, 15 and 30 minute
+              only when config/levels.toml switches them on.
 
-  tests.rs    Three tests, all on the key. Nothing here reaches the feed.
+  tests.rs    The key, and which timeframes are watched. Nothing here
+              reaches the feed.
 
 
 IT NEVER WORKS OUT WHEN A CANDLE CLOSES

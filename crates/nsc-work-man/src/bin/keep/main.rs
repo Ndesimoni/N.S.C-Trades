@@ -38,6 +38,9 @@ fn read(path: &Path) -> Result<Vec<Bar>> {
 fn named(stem: &str) -> Option<(String, Interval)> {
     let (pair, rest) = stem.split_once('-')?;
     let interval = match rest {
+        "5-minute" => Interval::Min5,
+        "15-minute" => Interval::Min15,
+        "30-minute" => Interval::Min30,
         "1-hour" => Interval::H1,
         "4-hour" => Interval::H4,
         "daily" => Interval::Day,

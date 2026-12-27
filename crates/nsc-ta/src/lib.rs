@@ -22,3 +22,4 @@
 pub mod anchor;
 pub mod candle;
 pub mod pattern;
+pub mod swing;

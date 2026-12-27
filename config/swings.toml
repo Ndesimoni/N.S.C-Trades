@@ -1,0 +1,15 @@
+# ── Swing highs and lows ───────────────────────────────────────────────────
+#
+# What counts as a turning point. Fibonacci, trend and every chart pattern
+# stand on this, so a change here changes all of them at once.
+#
+# Read once at start. Changing it needs a restart -- that is how you know
+# which setting produced which signal.
+
+# How many candles EACH SIDE must be lower (for a swing high) or higher (for a
+# swing low). BabyPips says 2.
+#
+# Bigger means fewer, more important swings -- and each one is known later,
+# because the bot has to wait for that many candles to close after it. At 2 on
+# the 1-hour, a swing high is usable two hours after it printed. At 5, five.
+strength = 2

@@ -10,6 +10,10 @@
 //!   candle/     what ONE candle is
 //!   pattern/    what a RUN of them does — reads the above
 //!   anchor/     where a trendline is allowed to start
+//!   swing/      swing highs and lows, and the trend they make
+//!   turn/       hammer, hanging man, shooting star, inverted hammer
+//!   fib/        Fibonacci retracement on the last move
+//!   chart/      double tops, head and shoulders, triangles
 //! ```
 //!
 //! **Everything is measured in ATR, never in points.** A three-point body is
@@ -21,5 +25,8 @@
 //! *can* reach out.
 pub mod anchor;
 pub mod candle;
+pub mod chart;
+pub mod fib;
 pub mod pattern;
 pub mod swing;
+pub mod turn;

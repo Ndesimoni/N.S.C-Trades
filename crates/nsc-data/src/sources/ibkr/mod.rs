@@ -13,6 +13,7 @@ mod contract;
 mod error;
 mod orders;
 mod serves;
+mod stretch;
 mod ticks;
 
 #[cfg(test)]

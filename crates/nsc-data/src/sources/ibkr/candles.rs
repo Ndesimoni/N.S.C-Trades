@@ -28,7 +28,20 @@ use super::connect::IbkrConnection;
 /// What it protects against is not slowness. It is SILENCE — a request that
 /// will never be answered, which before this waited forever and took the whole
 /// bot with it for three days.
+///
+/// **`IBKR_PATIENCE_SECS` overrides it**, for the history download only.
+/// Seven years of 1-hour candles is one request, and on a slow morning — 28
+/// December 2026 — IBKR took longer than thirty seconds to build it, every
+/// time. The live bot keeps thirty: there a slow answer is the warning.
 const PATIENCE: std::time::Duration = std::time::Duration::from_secs(30);
+
+pub(super) fn patience() -> std::time::Duration {
+    std::env::var("IBKR_PATIENCE_SECS")
+        .ok()
+        .and_then(|s| s.trim().parse().ok())
+        .map(std::time::Duration::from_secs)
+        .unwrap_or(PATIENCE)
+}
 use super::contract;
 use super::error::IbkrError;
 
@@ -64,8 +77,9 @@ impl MarketDataSource for IbkrConnection {
         // by the same process. A hang silences the alarm along with the rest.
         //
         // See `PATIENCE` for why it is as long as it is.
+        let wait = patience();
         let answer = tokio::time::timeout(
-            PATIENCE,
+            wait,
             self.client.historical_data(
                 &contract,
                 // None means "up to now".
@@ -85,7 +99,7 @@ impl MarketDataSource for IbkrConnection {
         .await
         .map_err(|_| IbkrError::Silence {
             symbol: symbol.to_string(),
-            seconds: PATIENCE.as_secs(),
+            seconds: wait.as_secs(),
         })?
         .map_err(|e| IbkrError::Refused {
             symbol: symbol.to_string(),
@@ -110,7 +124,7 @@ impl MarketDataSource for IbkrConnection {
 /// **The stamp goes through an absolute instant on purpose.** `unix_timestamp`
 /// is the same number whatever timezone TWS reports in, so the conversion is
 /// right without anybody having to know what that timezone was.
-fn into_bar(raw: &ibapi::market_data::historical::Bar) -> Result<Bar, IbkrError> {
+pub(super) fn into_bar(raw: &ibapi::market_data::historical::Bar) -> Result<Bar, IbkrError> {
     Ok(Bar {
         datetime: stamp(raw.date.unix_timestamp())?,
         open: price("open", raw.open)?,

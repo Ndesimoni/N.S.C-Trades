@@ -16,6 +16,8 @@
 //! `docs/worksheets/database.md` and does not exist. This is a file per pair
 //! and timeframe, so a detector can be worked on before the database lands.
 
+mod long;
+
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -152,13 +154,19 @@ async fn main() -> Result<()> {
 
 /// One pair, one timeframe, written to its own file.
 async fn one(ibkr: &IbkrConnection, symbol: &str, interval: Interval) -> Result<()> {
-    let mut bars = keep_trying(3, || ibkr.candles(symbol, interval, ask_for(interval)))
-        .await
-        .context("could not fetch")?;
+    // **The 1-hour and 4-hour go their own way** — see long.rs.
+    let bars = if matches!(interval, Interval::H1 | Interval::H4) {
+        long::fetch(ibkr, symbol, interval, BETWEEN).await?
+    } else {
+        let mut bars = keep_trying(3, || ibkr.candles(symbol, interval, ask_for(interval)))
+            .await
+            .context("could not fetch")?;
 
-    // Newest first from the feed. Oldest first is how everything reads, and it
-    // is how a file wants to be written.
-    bars.reverse();
+        // Newest first from the feed. Oldest first is how everything reads,
+        // and it is how a file wants to be written.
+        bars.reverse();
+        bars
+    };
 
     let path = file_for(symbol, interval);
 

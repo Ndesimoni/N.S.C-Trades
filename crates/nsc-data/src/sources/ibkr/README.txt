@@ -25,6 +25,10 @@ THE FILES
   candles.rs   Asking for candles, and turning them into ours. This is where
                an IBKR timestamp becomes UTC and an f64 stops being one.
 
+  stretch.rs   A stretch of history ENDING at a given moment, asked in
+               years. How --bin history gets long 1-hour and 4-hour runs:
+               two years at a time when IBKR will not build more in one go.
+
   error.rs     What can go wrong, and whether another go would help.
 
   orders/      Placing trades: the bracket (entry, stop and target sent

@@ -22,6 +22,7 @@ ibapi = { workspace = true }
 # Candle times. IBKR stamps bars in whatever timezone TWS was logged in with,
 # so every one of them is converted through an absolute instant to UTC.
 chrono = { workspace = true }
+time = { workspace = true }
 
 # Prices. IBKR hands them over as f64 and this project never keeps one that
 # way — see sources/ibkr/candles.rs for where that lands.

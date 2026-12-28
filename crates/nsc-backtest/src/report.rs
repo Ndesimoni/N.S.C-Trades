@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use nsc_backtest::book::Money;
+use nsc_backtest::ran::{close_calls, if_target};
 use nsc_backtest::rules::Rules;
 use nsc_backtest::tally::{stats, worst_drawdown};
 use nsc_backtest::walk::{Trade, Walked};
@@ -86,6 +87,24 @@ pub fn print(strategy: Strategy, walks: &[&Walk], trades: &[Trade], money: &Mone
         money.stopped_for_the_day,
         money.already_in,
     );
+
+    // ── What the trades say about the target and the stop ──
+    let targets: Vec<Decimal> = ["1", "1.5", "2", "3"]
+        .iter()
+        .filter_map(|t| t.parse().ok())
+        .collect();
+    let line: Vec<String> = if_target(trades, &targets)
+        .iter()
+        .map(|t| format!("{}R: {}% hit, {} R", t.target, t.reached, t.average_r))
+        .collect();
+    if !line.is_empty() {
+        println!("IF TARGET {}", line.join(" · "));
+        let c = close_calls(trades);
+        println!(
+            "STOP      {}% of winners came within ¼R of the stop · {}% of losers were 1R up first",
+            c.winners_nearly_stopped, c.losers_once_ahead
+        );
+    }
 
     let mut refused: BTreeMap<&str, usize> = BTreeMap::new();
     for w in walks {

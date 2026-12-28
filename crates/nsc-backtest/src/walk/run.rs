@@ -9,12 +9,16 @@ use nsc_strategy::trade::{self, Side, plan};
 use nsc_ta::{candle, pattern, swing};
 use rust_decimal::Decimal;
 
-use super::{Ended, Trade, follow};
+use super::{Ended, Trade, excursion, follow};
 use crate::bands::{Higher, as_of, closing_times};
 use crate::guards::{BacktestError, ends_at, follows_after};
 use crate::rules::Rules;
 
 const NORMAL_OVER: usize = 14;
+
+/// How many candles past the entry to keep measuring how far price ran in
+/// his favour. A trade still not stopped out after this has said its piece.
+const LOOK_PAST: usize = 500;
 
 /// Everything one walk needs, handed in.
 pub struct Inputs<'a> {
@@ -104,6 +108,7 @@ pub fn walk(i: &Inputs) -> Result<Walked, BacktestError> {
 
         follows_after(at, at + 1)?;
         let (exit, ended) = follow(bars, at + 1, &planned);
+        let ran = excursion(bars, at + 1, exit, &planned, LOOK_PAST);
 
         let gross_r = match ended {
             Ended::Target => i.trading.reward,
@@ -124,6 +129,7 @@ pub fn walk(i: &Inputs) -> Result<Walked, BacktestError> {
             ended,
             gross_r,
             cost_r,
+            ran,
         });
         busy_until = exit;
     }

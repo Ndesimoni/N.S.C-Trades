@@ -39,6 +39,15 @@ fn timeframe(stored: &str) -> Option<(&'static str, i64)> {
     }
 }
 
+/// Drops every candle from `from` on. Stamps are `YYYY-MM-DD HH:MM:SS`, so
+/// comparing the text compares the time.
+fn before(mut bars: Vec<nsc_core::candle::Bar>, from: Option<&str>) -> Vec<nsc_core::candle::Bar> {
+    if let Some(from) = from {
+        bars.retain(|b| b.datetime.as_str() < from);
+    }
+    bars
+}
+
 fn file(plain: &str, spoken: &str) -> String {
     format!("data/history/{plain}-{spoken}.csv")
 }
@@ -76,6 +85,7 @@ fn main() -> Result<()> {
         let mut highers = Vec::new();
         for (tf, spoken, minutes) in HIGHER {
             if let Ok(bars) = history::read(Path::new(&file(&name, spoken))) {
+                let bars = before(bars, sim.hold_back_from.as_deref());
                 highers.push(Higher::new(tf, bars, minutes)?);
             }
         }
@@ -95,6 +105,15 @@ fn main() -> Result<()> {
                 );
                 continue;
             };
+            let bars = before(bars, sim.hold_back_from.as_deref());
+            if bars.len() <= sim.warmup {
+                println!(
+                    "  {} {stored}: nothing before {} once the newest months are held back",
+                    pair.symbol,
+                    sim.hold_back_from.as_deref().unwrap_or("-")
+                );
+                continue;
+            }
 
             for &strategy_name in &tested {
                 let inputs = Inputs {

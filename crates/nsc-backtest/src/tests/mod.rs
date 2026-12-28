@@ -6,6 +6,7 @@ mod book;
 mod follow;
 mod guards;
 mod history;
+mod ran;
 
 use nsc_core::candle::Bar;
 use rust_decimal::Decimal;

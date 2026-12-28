@@ -58,11 +58,15 @@ THE FILES
   walk/        One pair, one timeframe: look, plan, follow, repeat.
                  trade.rs   Trade, and how it ended
                  follow.rs  stop first, target first, or both in one candle
+                 excursion.rs  how far price ran each way, in R
                  run.rs     the walk itself
   book.rs      The money: one account, 1% a trade, the day limit.
   tally.rs     Win rate, average R, worst run, worst drawdown.
-  rules.rs     config/backtest.toml -- cost, warmup, window, timeframes.
-  tests/       Eighteen.
+  ran.rs       What a 1R, 1.5R, 2R or 3R target WOULD have made on the
+               same trades, and the close calls on the stop.
+  rules.rs     config/backtest.toml -- cost, warmup, window, timeframes,
+               and hold_back_from: the newest months, kept unseen.
+  tests/       Twenty-three.
 
   CHECKED ON RANDOM PRICES, 27 December 2026: five years of made-up gold,
   every strategy came out between -0.21 and +0.09 R a trade. A random walk

@@ -23,6 +23,7 @@ fn trade(symbol: &str, open: i64, close: i64, win: bool) -> Trade {
         ended: if win { Ended::Target } else { Ended::Stop },
         gross_r: if win { d("2") } else { -Decimal::ONE },
         cost_r: Decimal::ZERO,
+        ran: Default::default(),
     }
 }
 

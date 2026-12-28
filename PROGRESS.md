@@ -40,7 +40,12 @@ gets made against it.
 > [x]  auto trading at IBKR: bracket orders, /auto /risk /trading /stop
 > [ ]  auto trading checked on a real fill (markets open)
 > [x]  the simulator: `cargo run -p nsc-backtest`, 18 tests
-> [ ]  the simulator run on real history (markets open)
+> [x]  the simulator run on real history, 28 December 2026: Jan 2024 to
+>      Jun 2026, the six months after HELD BACK. Every strategy within
+>      -0.10 and +0.02 R a trade. Targets reached at coin-flip odds (1R 50%,
+>      2R 33%, 3R 25%) -- the ENTRIES carry no edge yet, so no target or
+>      stop change can fix it. Next: entry filters (trend, session, two
+>      things lining up), and his own strategies.
 > ```
 >
 > **TRADING IS IN, 27 DECEMBER 2026, LIVE ACCOUNTS ALLOWED, AT HIS WORD.**
@@ -55,7 +60,7 @@ gets made against it.
 [ ]  not started
 ```
 
-**Six crates · 500 tests · clippy clean · it watches his levels, says what
+**Six crates · 506 tests · clippy clean · it watches his levels, says what
 happens at them, and tells him when it cannot.**
 
 ```

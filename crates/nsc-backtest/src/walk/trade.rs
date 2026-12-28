@@ -38,6 +38,9 @@ pub struct Trade {
     /// What the spread cost, in R. A tight stop makes the same spread a
     /// bigger share of the risk.
     pub cost_r: Decimal,
+
+    /// How far price ran each way — see excursion.rs.
+    pub ran: super::Excursion,
 }
 
 impl Trade {

@@ -7,6 +7,7 @@
 //!   walk/        one pair, one timeframe: candle by candle, trade by trade
 //!   book.rs      the money: $10,000, 1% a trade, the daily limit
 //!   tally.rs     win rate, average R, drawdown, the worst losing run
+//!   ran.rs       what each target WOULD have made; close calls on the stop
 //!   rules.rs     config/backtest.toml
 //! ```
 //!
@@ -25,6 +26,7 @@ pub mod bands;
 pub mod book;
 pub mod guards;
 pub mod history;
+pub mod ran;
 pub mod rules;
 pub mod tally;
 pub mod walk;

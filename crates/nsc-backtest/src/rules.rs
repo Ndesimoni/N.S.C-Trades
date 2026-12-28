@@ -23,6 +23,13 @@ pub struct Rules {
 
     /// Which timeframes to look for setups on.
     pub timeframes: Vec<String>,
+
+    /// **Candles from this date on are not read.** `YYYY-MM-DD`. The most
+    /// recent months are kept back, unseen, so a change tuned on the rest can
+    /// be tested once on candles it never saw. Looked at even once, they are
+    /// spent. Leave it out to use everything.
+    #[serde(default)]
+    pub hold_back_from: Option<String>,
 }
 
 pub fn load(path: &Path) -> Result<Rules, BacktestError> {
